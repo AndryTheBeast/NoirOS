@@ -1,9 +1,10 @@
 // The simulator's page: the machine from machine.js in real time, with a glass that takes its time.
 (async function () {
 const { Machine, Card, W, H, SHORT, LONG, REPEAT, EV } = X3, $ = id => document.getElementById(id), cv = $('glass'), cx = cv.getContext('2d'), LEVEL = [38, 104, 172, 240]; // black and white of the paper, not of a monitor
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) $('liveLine').style.display = 'none'; // real feeds come through tools/serve.js only
 const db = await new Promise((ok, no) => { const r = indexedDB.open('x3os-card', 1); r.onupgradeneeded = () => r.result.createObjectStore('card'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }).catch(() => null);
 const keep = () => { if (db) db.transaction('card', 'readwrite').objectStore('card').put([...card.f], 'files'); }, kept = () => new Promise(ok => { if (!db) return ok(null); const r = db.transaction('card').objectStore('card').get('files'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
-const bytes = await (await fetch('/build/x3.wasm', { cache: 'no-store' })).arrayBuffer(), module = await WebAssembly.compile(bytes), zone = () => -new Date().getTimezoneOffset() * 60, real = () => Math.floor(Date.now() / 1000);
+const bytes = await (await fetch('../build/x3.wasm', { cache: 'no-store' })).arrayBuffer(), module = await WebAssembly.compile(bytes), zone = () => -new Date().getTimezoneOffset() * 60, real = () => Math.floor(Date.now() / 1000);
 let card = new Card(), m, speed = 1, busyUntil = 0, pending = [], frames = [], shown = new Uint8ClampedArray(W * H).fill(LEVEL[3]), day0 = 0, writes = 0;
 const old = await kept(); if (old) card.f = new Map(old); else Seedling();
 function Seedling() { card = new Card(); X3Seed.seed(card, real()); }

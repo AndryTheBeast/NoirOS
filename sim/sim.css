@@ -1,4 +1,4 @@
-@font-face{font-family:Type;src:url(/assets/fonts/Lato-Regular.ttf)}@font-face{font-family:Type;font-weight:700;src:url(/assets/fonts/Lato-Bold.ttf)}
+@font-face{font-family:Type;src:url(../assets/fonts/Lato-Regular.ttf)}@font-face{font-family:Type;font-weight:700;src:url(../assets/fonts/Lato-Bold.ttf)}
 :root{--ink:#111;--paper:#fff;--desk:#e6e5e1;--line:#111}
 *{box-sizing:border-box;margin:0}body{font:16px/1.4 Type,sans-serif;background:var(--desk);color:var(--ink);min-height:100vh}
 header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);background:var(--paper);padding-top:4px}header h1{font-size:20px;background:var(--ink);color:var(--paper);padding:9px 24px 9px 24px;border-radius:0 14px 0 0;margin-bottom:-2px}#state{padding:0 24px;font-weight:700;font-size:15px}
