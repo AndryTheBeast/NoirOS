@@ -29,5 +29,5 @@ Already on NoirOS? Settings → System → Update.
 |---|---|
 | `noiros-1.0.0.bin` | the firmware, for the installer and for updates |
 | `versions.txt` | the sealed list an X3 looks at |
-| `SHA256SUMS.txt` | the sums of both |
+| `SHA256SUMS.txt` | the sums of the other three |
 | `licences.txt` | whose work is in it |
