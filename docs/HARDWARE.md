@@ -12,7 +12,7 @@ code), and from the pull requests named below. **Nothing here was measured by us
 | Fuel gauge | BQ27220 (I2C 0x55), 650 mAh | percent 0x2C, current 0x0C, voltage 0x08 |
 | Motion | QMI8658 (I2C 0x6B, or 0x6A) | accelerometer and gyroscope; no interrupt line is known |
 | NFC | present | CrossPoint has closed the request for it; how it is wired is not known yet |
-| Card | microSD over SPI, 20 MHz | its power is switched by GPIO13: low while asleep, or it drains the battery |
+| Card | microSD over SPI, 20 MHz | its power hangs on GPIO13, **the same wire that keeps the battery on**: see "One wire, two things" |
 | Keys | Back, OK, Left, Right in the front below the screen; one on each side edge; Power | no touch, no sound, no vibration |
 | Charging | magnetic pogo pins | |
 
@@ -155,10 +155,16 @@ steps back until the fetch is over.
 | One page turn with a fast refresh, everything in | 28.98 mC |
 | Lock and wake from deep sleep (a whole cold start) | 0.099 mAh (356 mC) |
 
+**One wire, two things.** GPIO13 feeds the card and holds the battery's switch. The Power key gives the chip power only while it is down; from then on GPIO13 has to be high. Pulled low on
+battery, the whole X3 is off at once, without a word: the next start says "started because of 1" (the power came). On the cable nothing happens, because USB feeds the chip. CrossPoint's source calls it
+the card's power in one place and the battery's switch in another (`HalPowerManager.cpp`), and pull request 1298 tells how the stock firmware switches off with it. We had read only the first: NoirOS 1.0.0
+let the card rest on the lock and switched the X3 off, a minute or two after locking. Found by the owner on 31 December 2026. Since then `board::stayOn` makes it high before anything else,
+and only `hal_off` makes it low; `tests/device.js` watches that. So the card keeps its power on the lock. What it takes there is not measured yet.
+
 **What this means for a lock screen that ticks every minute.** Waking from deep sleep each minute costs a
 cold start: 1440 × 0.099 mAh = 143 mAh a day, a battery gone in four to five days. Staying in *light*
 sleep keeps the memory, so a minute costs about one page turn: 1440 × 28.98 mC = 11.6 mAh a day, plus
-about 3 mAh for light sleep itself (130 µA in the chip's data sheet, not measured on an X3). That
+about 3 mAh for light sleep itself (130 µA in the chip's data sheet, not measured on an X3), without what the card takes while nobody talks to it. That
 is about 14.7 mAh a day, or **roughly six weeks from 650 mAh, before Wi-Fi**. A calculation, not a
 measurement. The OS is built for it: no restart between lock and use.
 

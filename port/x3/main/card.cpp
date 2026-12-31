@@ -1,4 +1,4 @@
-// The memory card: FAT, names in UTF-8. It has power only while somebody needs it. In the chip's emulator a piece of flash stands in for it
+// The memory card: FAT, names in UTF-8. Its power can't be switched: the same wire keeps the battery on (board::stayOn). On the lock it is let go of, and a card nobody talks to rests by itself. In the chip's emulator a piece of flash stands in for it
 #include "board.h"
 #include "sys.h"
 #include <stdlib.h>
@@ -20,12 +20,12 @@ namespace {
 FATFS fs; bool mounted, here, odd; struct Handle { u8 kind; u16 i, n; u8* b; union { FIL* f; FF_DIR* d; }; }; Handle hs[8]; // kind: 0 free, 1 read, 2 write, 3 folder
 constexpr int BLOCK = 4096; // b: a block of the file, n letters long, i of them read. A card takes nearly as long for 512 bytes as for 4096. Without memory for it, it goes without
 #ifndef X3_EMULATOR
-constexpr gpio_num_t CS = GPIO_NUM_12, ON = GPIO_NUM_13; sdmmc_card_t sd; sdmmc_host_t host = SDSPI_HOST_DEFAULT(); bool slot;
-bool powerUp() {
-  gpio_set_level(ON, 1); vTaskDelay(pdMS_TO_TICKS(20)); if (!slot) { sdspi_device_config_t c = SDSPI_DEVICE_CONFIG_DEFAULT(); c.host_id = SPI2_HOST; c.gpio_cs = CS; sdspi_dev_handle_t h; if (sdspi_host_init() != ESP_OK || sdspi_host_init_device(&c, &h) != ESP_OK) return false; host.slot = h; host.max_freq_khz = SDMMC_FREQ_DEFAULT; slot = true; gpio_sleep_sel_dis(CS); }
+constexpr gpio_num_t CS = GPIO_NUM_12; sdmmc_card_t sd; sdmmc_host_t host = SDSPI_HOST_DEFAULT(); bool slot;
+bool wake() {
+  if (!slot) { sdspi_device_config_t c = SDSPI_DEVICE_CONFIG_DEFAULT(); c.host_id = SPI2_HOST; c.gpio_cs = CS; sdspi_dev_handle_t h; if (sdspi_host_init() != ESP_OK || sdspi_host_init_device(&c, &h) != ESP_OK) return false; host.slot = h; host.max_freq_khz = SDMMC_FREQ_DEFAULT; slot = true; gpio_sleep_sel_dis(CS); }
   gpio_set_level(CS, 1); for (int i = 0; i < 2; i++) if (sdmmc_card_init(&host, &sd) == ESP_OK) { ff_diskio_register_sdmmc(0, &sd); return true; } return false;
 }
-void powerDown() { gpio_set_level(CS, 0); gpio_set_level(ON, 0); } // no line may feed it from behind
+void letGo() { gpio_set_level(CS, 1); }
 bool answers() { return sdmmc_get_status(&sd) == ESP_OK; }
 #else
 const esp_partition_t* flash; u8 block[4096]; u32 held = ~0u; bool fresh; DSTATUS st(BYTE) { return 0; } // block: the piece that is being written. It goes out when another one is asked for or FatFs says so, as on a real card
@@ -39,8 +39,8 @@ Piece* piece(u32 s) { for (int i = 0; i < nBig; i++) if (big[i].at == s) return 
 DRESULT rdBig(BYTE, BYTE* b, LBA_t s, UINT n) { for (; n; n--, s++, b += 512) if (const Piece* p = piece((u32)s)) memcpy(b, p->b, 512); else memset(b, 0, 512); return RES_OK; }
 DRESULT wrBig(BYTE, const BYTE* b, LBA_t s, UINT n) { for (; n; n--, s++, b += 512) { Piece* p = piece((u32)s); bool any = false; for (int i = 0; i < 512 && !any; i++) any = b[i] != 0; if (!p && !any) continue; if (!p) { if (nBig == BIGS) return RES_ERROR; p = big + nBig++; p->at = (u32)s; } memcpy(p->b, b, 512); } return RES_OK; }
 DRESULT ctlBig(BYTE, BYTE c, void* v) { if (c == GET_SECTOR_COUNT) *(LBA_t*)v = (LBA_t)((u64)bigMB * 1000000 / 512); else if (c == GET_SECTOR_SIZE) *(WORD*)v = 512; else if (c == GET_BLOCK_SIZE) *(DWORD*)v = 8; return RES_OK; }
-bool powerUp() { if (bigMB) { static const ff_diskio_impl_t D = {st, st, rdBig, wrBig, ctlBig}; ff_diskio_register(0, &D); return true; } flash = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_FAT, "card"); static const ff_diskio_impl_t D = {st, st, rd, wr, ctl}; if (flash) ff_diskio_register(0, &D); return flash != nullptr; }
-void powerDown() {} bool answers() { return true; }
+bool wake() { if (bigMB) { static const ff_diskio_impl_t D = {st, st, rdBig, wrBig, ctlBig}; ff_diskio_register(0, &D); return true; } flash = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_FAT, "card"); static const ff_diskio_impl_t D = {st, st, rd, wr, ctl}; if (flash) ff_diskio_register(0, &D); return flash != nullptr; }
+void letGo() {} bool answers() { return true; }
 #endif
 void unmount() { if (!mounted) return; f_mount(nullptr, "0:", 0); ff_diskio_register(0, nullptr); mounted = false; }
 Handle* at(int h, int a, int b) { return h >= 0 && h < COUNT(hs) && hs[h].kind >= a && hs[h].kind <= b && mounted ? &hs[h] : nullptr; }
@@ -50,16 +50,16 @@ u32 since1970(WORD d, WORD t) { static u32 off, when; if (const Clock c = now();
 }
 volatile bool card::stale; int card::open() { int n = 0; for (Handle& h : hs) n += h.kind != 0; return n; }
 void card::alive() { if (esp_task_wdt_status(nullptr) == ESP_OK) esp_task_wdt_reset(); } // whoever is not watched has nobody to tell
-bool card::need() { alive(); /* deleting a thousand files is no hang */ if (mounted && stale && !open() && !net::fetching()) unmount(); /* FatFs still holds a file that could not be closed as open: after a new start it knows better */ if (mounted) return true; if (!here) return false; stale = false; board::at = "the card"; const FRESULT r = powerUp() ? f_mount(&fs, "0:", 1) : FR_NOT_READY; board::at = "the system"; odd = r == FR_NO_FILESYSTEM; if (r == FR_OK) return mounted = true; f_mount(nullptr, "0:", 0); ff_diskio_register(0, nullptr); powerDown(); return false; }
+bool card::need() { alive(); /* deleting a thousand files is no hang */ if (mounted && stale && !open() && !net::fetching()) unmount(); /* FatFs still holds a file that could not be closed as open: after a new start it knows better */ if (mounted) return true; if (!here) return false; stale = false; board::at = "the card"; const FRESULT r = wake() ? f_mount(&fs, "0:", 1) : FR_NOT_READY; board::at = "the system"; odd = r == FR_NO_FILESYSTEM; if (r == FR_OK) return mounted = true; f_mount(nullptr, "0:", 0); ff_diskio_register(0, nullptr); letGo(); return false; }
 #ifdef X3_EMULATOR
 void card::pretendSick(bool on) { sick = on; }
 void card::pretend(u32 mb) { unmount(); if (!big) big = (Piece*)malloc(BIGS * sizeof(Piece)); bigMB = big ? mb : 0; nBig = 0; here = true; here = need(); }
 #endif
 bool card::there() { return here; }
 void card::begin() { here = true; here = need(); }
-void card::park() { if (open()) return; unmount(); powerDown(); }
+void card::park() { if (open()) return; unmount(); letGo(); }
 bool card::poll() { // it has no switch that says it is in, so it is asked
-  if (mounted) { if (answers() || answers()) return false; for (Handle& h : hs) if (h.kind) { if (h.kind == 3) { f_closedir(h.d); free(h.d); } else free(h.f); free(h.b); h = {}; } unmount(); powerDown(); here = odd = false; return true; }
+  if (mounted) { if (answers() || answers()) return false; for (Handle& h : hs) if (h.kind) { if (h.kind == 3) { f_closedir(h.d); free(h.d); } else free(h.f); free(h.b); h = {}; } unmount(); letGo(); here = odd = false; return true; }
   if (here) return need() ? false : (here = false, true); const bool was = odd; here = true; here = need(); return here || odd != was; // one that can't be read has to be told too
 }
 int hal_card() { return here && card::need(); } int hal_card_odd() { return odd; }
@@ -86,9 +86,9 @@ int hal_card_name(char* n, int max) {
 #endif
   if (max) *n = 0; return -1; }
 int hal_card_format() { // the whole card: a table of its own and one FAT32 on it. Only core/apps/card.cpp asks for it, after three keys pressed by hand
-  if (card::open() || (!here && !odd)) return -1; constexpr u32 ROOM = 16384; void* const b = malloc(ROOM); if (!b) return -1; if (!net::quiet(10000)) { free(b); return -1; } unmount(); struct Loud { ~Loud() { net::loud(); } } after; if (!powerUp()) { free(b); return -1; }
+  if (card::open() || (!here && !odd)) return -1; constexpr u32 ROOM = 16384; void* const b = malloc(ROOM); if (!b) return -1; if (!net::quiet(10000)) { free(b); return -1; } unmount(); struct Loud { ~Loud() { net::loud(); } } after; if (!wake()) { free(b); return -1; }
   const bool watched = esp_task_wdt_status(nullptr) == ESP_OK; if (watched) esp_task_wdt_delete(nullptr); board::at = "formatting"; MKFS_PARM how = {FM_FAT32, 0, 0, 0, 0}; FRESULT r = f_mkfs("0:", &how, b, ROOM); if (r == FR_MKFS_ABORTED) how.fmt = FM_FAT, r = f_mkfs("0:", &how, b, ROOM); /* too small for FAT32 */
-  free(b); ff_diskio_register(0, nullptr); powerDown(); board::at = "the system"; if (watched) esp_task_wdt_add(nullptr); here = true; here = card::need(); return r == FR_OK && here ? 0 : -1; }
+  free(b); ff_diskio_register(0, nullptr); letGo(); board::at = "the system"; if (watched) esp_task_wdt_add(nullptr); here = true; here = card::need(); return r == FR_OK && here ? 0 : -1; }
 int hal_open(const char* p, int mode) {
   if (!card::need()) return -1; FIL* f = (FIL*)malloc(sizeof(FIL)); if (!f) return -1; const BYTE m = mode == 0 ? FA_READ : mode == 1 ? FA_WRITE | FA_CREATE_ALWAYS : FA_WRITE | FA_OPEN_APPEND; if (f_open(f, p, m) == FR_OK) { const int h = slotOf(mode ? 2 : 1, f); if (h >= 0) return h; f_close(f); } free(f); return -1; }
 int hal_read(int h, void* to, int n) {

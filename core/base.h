@@ -4,7 +4,7 @@
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef unsigned long long u64;
 typedef signed char i8; typedef short i16; typedef int i32; typedef long long i64;
 #define OS_NAME "NoirOS"
-#define OS_VERSION "1.0.0"
+#define OS_VERSION "1.0.1"
 extern const char VERSION[]; // the same, as one thing in one place: core/sys.cpp
 #define COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
 extern "C" { void* memcpy(void*, const void*, __SIZE_TYPE__); void* memmove(void*, const void*, __SIZE_TYPE__); void* memset(void*, int, __SIZE_TYPE__); int memcmp(const void*, const void*, __SIZE_TYPE__); __SIZE_TYPE__ strlen(const char*); }

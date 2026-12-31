@@ -1,6 +1,10 @@
-NoirOS versions 1 99a6e441c8d3b52dd9e8846c4f27c5933921fb8290ba85c19ca2bab3464a9ec0a454781299def6c4d9e39694ce9122b163a93613a593c0115026e823c70dbd90
+NoirOS versions 1 c32bab99c85ae88ea020837f9caf1d171b0f37edc7a86edc2a827897bd788b6bf732859f2eb4e21517299e977d50e336d8b9adcd7246e60389e0b8a37f69aae2
+version 1.0.1 2026-12-31 3268704 2b718a20436adf46941e20a856048c42d56c6399bad4c93648975ba695d50825 noiros-1.0.1.bin 1
+One bad fault is gone: on battery, the X3 switched itself off a minute or two after it was locked, and had to be started anew each time. On the cable it didn't, so our tests had missed it.
+- The X3 stays on when it is locked, and also without a memory card
+- Said more exactly: a keyboard must have Bluetooth Low Energy
 version 1.0.0 2026-12-31 3268704 295e58f1d0e969725ce22c5240653882f04863428240d40dfebac8c75ddb5cda noiros-1.0.0.bin 1
-The first version for everybody.
+The first version for everybody. It has a bad fault: on battery it switches itself off soon after it is locked. 1.0.1 is without it.
 - News from any feed, and the whole article when a source sends only a summary
 - A lock screen that is new every minute, with nine faces and one you build yourself
 - Today, Calendar, To-Do, Notes, Habits, Focus and Clock
@@ -9,5 +13,5 @@ The first version for everybody.
 - Files and pictures in smooth grays, with a bin
 - Search over everything
 - Seven games, and a companion that keeps a diary
-- Any Bluetooth keyboard, and every page also on its side
+- A Bluetooth keyboard (Low Energy), and every page also on its side
 - Updates over Wi-Fi, and the way back to the version before

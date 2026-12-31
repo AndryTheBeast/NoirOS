@@ -7,7 +7,7 @@
 </p>
 <p align="center"><b>An operating system of its own for the Xteink X3.</b><br>
 News you can read whole, a day planner, a lock screen that is alive, weather, files, notes, seven games and a companion, on a 3.7″ E-Ink reader with seven keys. Written from scratch for this one device.<br>
-By <a href="https://github.com/AndryTheBeast"><b>AndryTheBeast</b></a> · version 1.0.0 · the little brother of <a href="https://github.com/AndryTheBeast/KindleOS"><b>KindleOS</b></a><br>
+By <a href="https://github.com/AndryTheBeast"><b>AndryTheBeast</b></a> · version 1.0.1 · the little brother of <a href="https://github.com/AndryTheBeast/KindleOS"><b>KindleOS</b></a><br>
 <a href="https://andrythebeast.github.io/NoirOS/"><b>⬇️ Install it</b></a> · <a href="docs/MANUAL.md"><b>📖 The manual</b></a> · <a href="#building"><b>🛠️ Build it</b></a></p>
 
 <p align="center"><i>Black, white, and nothing in between that isn't needed.</i></p>
@@ -109,7 +109,7 @@ docs/        the manual, the design, the architecture, the hardware, ideas
 <details>
 <summary><a name="known-limits"></a><b>⚠️ Known limits</b></summary>
 
-**Seen on a real X3** (one of them, with the UC8253 display): all seven keys, every app, a Bluetooth keyboard, fetching over Wi‑Fi, news and whole articles, weather, photos in grays, turning, the battery's pages, the card's speed, and starting.
+**Seen on a real X3** (one of them, with the UC8253 display): all seven keys, every app, a Bluetooth keyboard, fetching over Wi‑Fi, news and whole articles, weather, photos in grays, turning, the battery's pages, the card's speed, starting, and staying on while locked, on battery.
 
 **Built and tested, but not seen on a device yet:**
 - the X3's other display (UC8279),

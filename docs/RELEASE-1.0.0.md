@@ -6,6 +6,9 @@
 </p>
 <p align="center"><b>NoirOS 1.0.0 is here</b>: an operating system of its own for the Xteink X3.</p>
 
+> [!WARNING]
+> **Please take [1.0.1](https://github.com/AndryTheBeast/NoirOS/releases/tag/v1.0.1).** On battery, this version switches the X3 off a minute or two after it is locked.
+
 > [!IMPORTANT]
 > **Tested on one X3**, the kind with the UC8253 display, in December 2026. The other display of the X3 (UC8279) is built in, but nobody has seen it work yet. **Not for the X4, and not for an X3 whose USB port is locked**: the installer looks first, and stops there.
 >

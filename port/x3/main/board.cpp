@@ -21,7 +21,7 @@
 #include "freertos/task.h"
 #include "hal/gpio_ll.h"
 namespace {
-constexpr gpio_num_t SCL = GPIO_NUM_0, FRONT = GPIO_NUM_1, SIDE = GPIO_NUM_2, POWER = GPIO_NUM_3, DC = GPIO_NUM_4, RST = GPIO_NUM_5, BUSY = GPIO_NUM_6, MISO = GPIO_NUM_7, SCLK = GPIO_NUM_8, MOSI = GPIO_NUM_10, CARD_CS = GPIO_NUM_12, CARD_ON = GPIO_NUM_13, SDA = GPIO_NUM_20, CS = GPIO_NUM_21;
+constexpr gpio_num_t SCL = GPIO_NUM_0, FRONT = GPIO_NUM_1, SIDE = GPIO_NUM_2, POWER = GPIO_NUM_3, DC = GPIO_NUM_4, RST = GPIO_NUM_5, BUSY = GPIO_NUM_6, MISO = GPIO_NUM_7, SCLK = GPIO_NUM_8, MOSI = GPIO_NUM_10, CARD_CS = GPIO_NUM_12, ALIVE = GPIO_NUM_13, SDA = GPIO_NUM_20, CS = GPIO_NUM_21;
 constexpr u64 bit(gpio_num_t p) { return 1ull << p; }
 adc_oneshot_unit_handle_t adc; spi_device_handle_t glass; i2c_master_bus_handle_t wires; i2c_master_dev_handle_t rtc, gauge, motion; Keys keys; SemaphoreHandle_t keyLock;
 void ms(int n) { vTaskDelay(pdMS_TO_TICKS(n)); }
@@ -33,8 +33,8 @@ int adcRead(adc_channel_t c) { int v = 4095; return adc_oneshot_read(adc, c, &v)
 int board::i2cFaults; volatile bool board::dozing; const char* volatile board::at = "the start"; unsigned board::movedAt, board::moved;
 // ---------------------------------------------------------------- the glass
 int board::panelKind() { // which chip drives it: the way the stock firmware asks. Without an answer, the older one
-  gpio_config_t o = {}; o.pin_bit_mask = bit(CS) | bit(DC) | bit(RST) | bit(SCLK) | bit(MOSI) | bit(CARD_CS) | bit(CARD_ON); o.mode = GPIO_MODE_OUTPUT; gpio_config(&o); gpio_config_t i = {}; i.pin_bit_mask = bit(BUSY); i.mode = GPIO_MODE_INPUT; gpio_config(&i);
-  gpio_set_level(CS, 1); gpio_set_level(CARD_CS, 1); gpio_set_level(CARD_ON, 0); gpio_set_level(SCLK, 0); epd_reset(); for (int k = 0; k < 300 && !gpio_get_level(BUSY); k++) ms(1);
+  gpio_config_t o = {}; o.pin_bit_mask = bit(CS) | bit(DC) | bit(RST) | bit(SCLK) | bit(MOSI) | bit(CARD_CS); o.mode = GPIO_MODE_OUTPUT; gpio_config(&o); gpio_config_t i = {}; i.pin_bit_mask = bit(BUSY); i.mode = GPIO_MODE_INPUT; gpio_config(&i);
+  gpio_set_level(CS, 1); gpio_set_level(CARD_CS, 1); gpio_set_level(SCLK, 0); epd_reset(); for (int k = 0; k < 300 && !gpio_get_level(BUSY); k++) ms(1);
   u8 got[3] = {}; const auto tick = [] { esp_rom_delay_us(2); }; gpio_set_level(DC, 0); gpio_set_level(CS, 0); tick(); for (int b = 7; b >= 0; b--) { gpio_set_level(MOSI, 0x70 >> b & 1); tick(); gpio_set_level(SCLK, 1); tick(); gpio_set_level(SCLK, 0); }
   gpio_set_level(DC, 1); gpio_set_direction(MOSI, GPIO_MODE_INPUT); gpio_set_pull_mode(MOSI, GPIO_PULLUP_ONLY); tick(); for (u8& v : got) for (int b = 0; b < 8; b++) { gpio_set_level(SCLK, 1); tick(); v = (u8)(v << 1 | gpio_get_level(MOSI)); gpio_set_level(SCLK, 0); tick(); }
   gpio_set_level(CS, 1); gpio_set_pull_mode(MOSI, GPIO_FLOATING); gpio_set_direction(MOSI, GPIO_MODE_OUTPUT); printf("panel says %02x %02x %02x\n", got[0], got[1], got[2]); return got[2] == 0x66 ? panel::UC8279 : panel::UC8253;
@@ -53,6 +53,10 @@ int epd_wait(int begin, int most) { static int told; board::at = "the screen"; u
 u8* epd_room(int* bytes) { for (int n = 264 * 99; n >= 64 * 99; n /= 2) if (heap_caps_get_free_size(MALLOC_CAP_DMA) > (size_t)n + 24000) if (u8* p = (u8*)heap_caps_malloc((size_t)n, MALLOC_CAP_DMA)) { *bytes = n; return p; } return nullptr; }
 void epd_room_back(u8* p) { heap_caps_free(p); }
 }
+// ---------------------------------------------------------------- the battery
+void board::stayOn() { // GPIO13 is the card's power and, on the same wire, what keeps the battery on: the Power key gives power only while it is down. Low on battery, and the X3 is off at once; on the cable nobody notices
+  gpio_set_level(ALIVE, 1); gpio_config_t o = {}; o.pin_bit_mask = bit(ALIVE); o.mode = GPIO_MODE_OUTPUT; gpio_config(&o); gpio_hold_dis(ALIVE); gpio_deep_sleep_hold_dis();
+}
 // ---------------------------------------------------------------- all of it
 void board::begin() {
   spi_bus_config_t b = {}; b.mosi_io_num = MOSI; b.miso_io_num = MISO; b.sclk_io_num = SCLK; b.quadwp_io_num = b.quadhd_io_num = -1; b.max_transfer_sz = 264 * 99; ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &b, SPI_DMA_CH_AUTO));
@@ -62,7 +66,7 @@ void board::begin() {
   rtc = at(0x68); gauge = at(0x55); motion = at(0x6b); if (!motion) motion = at(0x6a); printf("clock %d, gauge %d, motion %d\n", rtc != nullptr, gauge != nullptr, motion != nullptr);
   adc_oneshot_unit_init_cfg_t u = {}; u.unit_id = ADC_UNIT_1; ESP_ERROR_CHECK(adc_oneshot_new_unit(&u, &adc)); adc_oneshot_chan_cfg_t c = {}; c.atten = ADC_ATTEN_DB_12; c.bitwidth = ADC_BITWIDTH_12; adc_oneshot_config_channel(adc, ADC_CHANNEL_1, &c); adc_oneshot_config_channel(adc, ADC_CHANNEL_2, &c);
   gpio_config_t p = {}; p.pin_bit_mask = bit(POWER); p.mode = GPIO_MODE_INPUT; p.pull_up_en = GPIO_PULLUP_ENABLE; gpio_config(&p);
-  for (gpio_num_t g : {SCL, FRONT, SIDE, POWER, DC, RST, BUSY, MISO, SCLK, MOSI, CARD_CS, CARD_ON, SDA, CS}) gpio_sleep_sel_dis(g); // in light sleep the chip would let go of every wire: the card would lose its power, and the panel's reset would float
+  for (gpio_num_t g : {SCL, FRONT, SIDE, POWER, DC, RST, BUSY, MISO, SCLK, MOSI, CARD_CS, ALIVE, SDA, CS}) gpio_sleep_sel_dis(g); // in light sleep the chip would let go of every wire: the X3 would lose its battery, and the panel's reset would float
   keyLock = xSemaphoreCreateMutex(); keys.key = [](int k, int p) { post({Msg::KEY, (u8)k, (u8)p, 0, 0}); }; keys.shot = [] { post({Msg::EVENT, 0, 0, EV_SHOT, 0}); };
 }
 // ---------------------------------------------------------------- keys
@@ -88,9 +92,8 @@ board::Woke board::nap(u32 n, bool deep) { // the keys that lie on ground when p
 }
 void goesOff(); // main.cpp
 void hal_off() { // until Power. The glass keeps the last picture by itself
-  goesOff(); panel::off(); net::quiet(4000); card::park(); sensor(false); while (board::rawPower()) ms(20); ms(50); gpio_set_level(CARD_ON, 0); gpio_hold_en(CARD_ON); gpio_deep_sleep_hold_en(); esp_deep_sleep_enable_gpio_wakeup(bit(POWER), ESP_GPIO_WAKEUP_GPIO_LOW); esp_deep_sleep_start();
+  goesOff(); panel::off(); net::quiet(4000); card::park(); sensor(false); while (board::rawPower()) ms(20); ms(50); gpio_set_level(CARD_CS, 0); /* no line may feed the card from behind */ gpio_set_level(ALIVE, 0); /* on battery everything ends here, and Power is a cold start. On the cable it goes on to sleep */ gpio_hold_en(ALIVE); gpio_deep_sleep_hold_en(); esp_deep_sleep_enable_gpio_wakeup(bit(POWER), ESP_GPIO_WAKEUP_GPIO_LOW); esp_deep_sleep_start();
 }
-void wakeHolds() { gpio_hold_dis(CARD_ON); gpio_deep_sleep_hold_dis(); }
 // ---------------------------------------------------------------- the time: the chip's own count, held to the clock chip's seconds
 static i64 ahead = 1798588800ll * 1000000; static u32 told; static bool lost; static portMUX_TYPE timeLock = portMUX_INITIALIZER_UNLOCKED; // utc in microseconds, less the count since the start. Until a clock says better: the day this was written
 static i64 micros() { portENTER_CRITICAL(&timeLock); const i64 v = ahead; portEXIT_CRITICAL(&timeLock); return v + esp_timer_get_time(); }

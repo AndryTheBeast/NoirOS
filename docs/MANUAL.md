@@ -134,7 +134,7 @@ reads them back), **Options** (show the system's own files, format the card).
 only by hand.
 
 ## Off and on
-Quick settings → *Power off*. The lock screen keeps the time for weeks on one charge, so switching off is for a journey.
+Quick settings → *Power off*. Locked, the X3 sleeps between the minutes and needs little, so switching off is for a journey. How long one charge lasts on the lock isn't measured yet.
 
 - **When it is off** (Settings → Lock screen) the glass keeps the last picture: the logo with “Powered off” (as at first), only the logo, your own words, *If found* with a number or an address, a thought, a picture, or nothing.
 - **Start** (Settings → System): with the logo, or at once.

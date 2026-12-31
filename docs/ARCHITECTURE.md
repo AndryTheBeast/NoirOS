@@ -51,7 +51,7 @@ project because they can't stand a space in a path; the source is copied to `esp
 | `trial.h` | when a new version may stay |
 | `update.cpp` | the other place in the flash: writing it, checking it once more, starting from it |
 | `fetch.cpp` | one page into one file, and the time from the network. A page may take a minute: a server that sends a byte now and then is never silent, so a timer cuts that line |
-| `card.cpp` | the card (FAT, long names). It has power only while something needs it |
+| `card.cpp` | the card (FAT, long names). On the lock it is let go of, but keeps its power: the same wire keeps the battery on (`board::stayOn`, `HARDWARE.md`) |
 | `net.cpp`, `ble.cpp`, `hidmap.cpp` | Wi-Fi and fetching; the keyboard over Bluetooth; what its messages mean |
 | `air.cpp` | Remote testing: the same questions as over the cable, over Wi-Fi |
 | `tilt.h` | which way round the motion sensor sits |

@@ -14,7 +14,7 @@
 #include "freertos/task.h"
 #include "hal/usb_serial_jtag_ll.h"
 extern "C" { void x3_init(); void x3_key(int key, int press); void x3_tick(); int x3_next(); void x3_event(int type, int a); int x3_where(int what); }
-int fetchedInto(); void wakeHolds();
+int fetchedInto();
 static QueueHandle_t box; static int keysIn, typedIn; static int count(int& n, int by) { return __atomic_add_fetch(&n, by, __ATOMIC_RELAXED); } /* three tasks count here */ static volatile bool drawing; static int kind = panel::NONE; static u32 shows, slept, lastTouch; RTC_NOINIT_ATTR static u32 crashes, crashMark;
 // ---------------------------------------------------------------- the queue
 bool post(const Msg& m) { const bool typed = m.type == Msg::EVENT && (m.a & 255) == EV_TYPED; if (m.type == Msg::KEY) count(keysIn, 1); if (typed) count(typedIn, 1); if (xQueueSend(box, &m, 0) == pdTRUE) return true; if (m.type == Msg::KEY) count(keysIn, -1); if (typed) count(typedIn, -1); return false; }
@@ -49,8 +49,8 @@ static void talk() { // each question ends with a new line
 }
 // ---------------------------------------------------------------- the day
 extern "C" void app_main() {
-  const esp_reset_reason_t why = esp_reset_reason(); if (crashMark != 0x58334f53) crashMark = 0x58334f53, crashes = 0; if (why == ESP_RST_PANIC || why == ESP_RST_INT_WDT || why == ESP_RST_TASK_WDT || why == ESP_RST_WDT) crashes++; else crashes = 0;
-  wakeHolds(); air::keepLog(); printf(OS_NAME " " OS_VERSION ", started because of %d, crashes %u\n", why, (unsigned)crashes); box = xQueueCreate(32, sizeof(Msg)); kind = board::panelKind(); board::begin(); if (crashes >= 3) otherSystem("three crashes, one after another");
+  board::stayOn(); const esp_reset_reason_t why = esp_reset_reason(); if (crashMark != 0x58334f53) crashMark = 0x58334f53, crashes = 0; if (why == ESP_RST_PANIC || why == ESP_RST_INT_WDT || why == ESP_RST_TASK_WDT || why == ESP_RST_WDT) crashes++; else crashes = 0;
+  air::keepLog(); printf(OS_NAME " " OS_VERSION ", started because of %d, crashes %u\n", why, (unsigned)crashes); box = xQueueCreate(32, sizeof(Msg)); kind = board::panelKind(); board::begin(); if (crashes >= 3) otherSystem("three crashes, one after another");
   { int held = 0; while (held < 15 && Keys::frontKey(board::rawFront()) == K_BACK) held++, vTaskDelay(pdMS_TO_TICKS(100)); if (held == 15) otherSystem("Back was held at the start"); }
   store::begin(); board::clock(); card::begin(); panel::start(kind); { esp_task_wdt_config_t c = {}; c.timeout_ms = 120000; c.trigger_panic = true; esp_task_wdt_reconfigure(&c); esp_task_wdt_add(nullptr); } // if the OS hangs, it starts again; that counts as a crash. Sleep does not count, the card says that work goes on (card.cpp)
   xTaskCreate(keyTask, "keys", 4096, nullptr, 6, nullptr); printf("free before the start: %u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
