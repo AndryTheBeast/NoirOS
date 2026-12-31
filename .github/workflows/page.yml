@@ -1,0 +1,47 @@
+# The project's page: the installer, the simulator to try, and what every X3 with NoirOS looks at for updates. It goes out only when each version in the list lies with
+# its release and is what the sealed list says (tools/site.js); if not, the page before stays
+name: page
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'sim/**', 'core/**', 'assets/fonts/**', 'docs/pictures/link.png', 'tools/site.js', '.github/workflows/page.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: page
+  cancel-in-progress: false
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.out.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The simulator
+        run: node tools/build.js || echo "the page goes without the simulator"
+      - name: The versions, from their releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/release
+          if [ -f site/updates/versions.txt ]; then
+            grep -a '^version ' site/updates/versions.txt | cut -d' ' -f2 | while read -r v; do gh release download "v$v" --pattern "noiros-$v.bin" --dir build/release; done
+          fi
+      - run: node tools/site.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+      - id: out
+        uses: actions/deploy-pages@v4

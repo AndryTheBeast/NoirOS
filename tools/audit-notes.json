@@ -1,0 +1,746 @@
+{
+ "about": "Kept by hand, read by tools/audit.js. quiet: words that never stand on a page (labels of keys that are drawn as icons, names of kinds of files). quietIn, quietFiles: parts whose words are formats of files or of the web. x3: which part ran in the fifth version, on the X3 since 31 December 2026. found: [part, what was wrong, what it is now, where it is tested].",
+ "quiet": [
+  "Turn off",
+  "Turn on",
+  "Cancel",
+  "Skip",
+  "md",
+  "json",
+  "html",
+  "htm",
+  "yaml",
+  "yml",
+  "srt",
+  "cpp",
+  "js",
+  "jpeg",
+  "jpe",
+  "jfif",
+  "0123456789abcdef",
+  "udlrUDLR",
+  "wifi",
+  ",cable",
+  "Favorites"
+ ],
+ "quietFiles": [
+  "core/article.cpp",
+  "core/decode.cpp",
+  "core/hid.cpp",
+  "core/power.cpp",
+  "core/platform.cpp",
+  "core/gen.cpp"
+ ],
+ "quietIn": [
+  "saveScores",
+  "fold",
+  "ownDefault",
+  "homeDefault",
+  "saveSettings",
+  "sheetTitle",
+  "hexa",
+  "save"
+ ],
+ "unseen": {
+  "One moment": "stands for a moment only, while something is done: drawn by the same part as every message at the foot",
+  "Not all of it could be deleted": "only when the card fails in the middle of it",
+  "It can’t be put back": "only when the card fails in the middle of it"
+ },
+ "found": [
+  [
+   "core/start.cpp found",
+   "Turned, the words of “If found” touched the line between the halves.",
+   "In their half, 24 from the line.",
+   "lib.js: too near a line that stands"
+  ],
+  [
+   "core/lock.cpp faceTab",
+   "Turned, with no weather and no thought, the clock hung over an empty half.",
+   "It stands in the middle of its half. So do Agenda and News.",
+   "said.js: nothing more today"
+  ],
+  [
+   "core/ui.cpp drawText",
+   "The caret hid up to 24 dots of the letter beside it.",
+   "It stands in the middle of the gap between two letters.",
+   "turn.js: the caret between letters"
+  ],
+  [
+   "core/ui.cpp fact",
+   "Turned and large, the words of one column had two sizes.",
+   "A short value leaves the word more room, a long word got a shorter one.",
+   "lib.js: two sizes in one column"
+  ],
+  [
+   "core/ui.cpp para",
+   "Sentences on the left ended in one lonely word (“stays.”, “Bin.”, “on.”).",
+   "Even lines, for every sentence of the system.",
+   "texts.js: end in no lonely word"
+  ],
+  [
+   "core/apps/card.cpp about",
+   "Upright and large, the last line was half hidden by the key bar.",
+   "One short line where two do not fit.",
+   "lib.js: half under the bar"
+  ],
+  [
+   "core/apps/card.cpp formDraw",
+   "After a card that could not be formatted, two pages lay on one another.",
+   "One page.",
+   "card.js: a card that can’t be read"
+  ],
+  [
+   "core/apps/battery.cpp health",
+   "Turned, the main sentence was smaller than the one under it.",
+   "“99% of 650 when new”.",
+   "battery.js: every figure"
+  ],
+  [
+   "core/apps/battery.cpp figures",
+   "On the cable and full it said “Goes out 0 mA”.",
+   "“Goes in”.",
+   "said.js: the battery, full on the cable"
+  ],
+  [
+   "core/apps/weather.cpp words",
+   "The gusts could be weaker than the wind; the comparison with the day before stood in the smallest letters.",
+   "Never weaker than the wind; “2° colder than before”.",
+   "weather.js, lib.js: only fits in the smallest letters"
+  ],
+  [
+   "core/welcome.cpp tryKeys",
+   "Turned, two of four captions stood in smaller letters.",
+   "Shorter words, one size.",
+   "lib.js: only fits in the smallest letters"
+  ],
+  [
+   "core/apps/sudoku.cpp field",
+   "The stroke through a wrong digit counted as drawn over a text.",
+   "It says that it belongs there.",
+   "games.js"
+  ],
+  [
+   "core/apps/petgames.cpp stage",
+   "The Companion’s games stood at the top, turned they were cramped.",
+   "In the middle; turned, in two halves.",
+   "pet.js"
+  ],
+  [
+   "core/apps/companion.cpp speech",
+   "A sentence in two lines touched the frame of the room.",
+   "A smaller size when there would be no air.",
+   "pet.js"
+  ],
+  [
+   "core/apps/games.cpp minesDraw",
+   "Turned: “Hold OK to set / a flag”, “In 1:00, your / best”.",
+   "“Hold OK: a flag”, even lines.",
+   "texts.js"
+  ],
+  [
+   "core/apps/games.cpp g2048",
+   "“2048! And it goes / on.”",
+   "“2048! It goes on.”",
+   "said.js: 2048 and mines"
+  ],
+  [
+   "core/apps/nonograms.cpp sokoDraw",
+   "How well a level was solved did not fit the line.",
+   "“Done with 8 pushes, the fewest there are”.",
+   "games.js: sokoban"
+  ],
+  [
+   "core/sys.cpp fmtSize",
+   "“1 bytes”.",
+   "“1 byte”.",
+   "said.js: the bin and its corners"
+  ],
+  [
+   "core/sys.cpp CITIES",
+   "“Sao Paulo”, “Bogota”.",
+   "“São Paulo”, “Bogotá”; the old spelling in a settings file is still understood.",
+   "unit.js"
+  ],
+  [
+   "core/apps/settings.cpp groupRow",
+   "Turned and large, “Start and power off” was smaller than its neighbours.",
+   "“Start and off” there.",
+   "lib.js: two sizes in one column"
+  ],
+  [
+   "core/apps/files.cpp notesDo",
+   "“It lies in the bin for a month: Files, / Bin.”",
+   "“For a month it lies in Files, Bin.”",
+   "texts.js"
+  ],
+  [
+   "core/shell.cpp status",
+   "“87 %” in one place, “87%” in another.",
+   "“87%” everywhere.",
+   "texts.js"
+  ],
+  [
+   "core/base.h toInt",
+   "A number of twenty digits in a file ran over: undefined in C++.",
+   "It stops at 999 999 999; hours, minutes and years at 9999.",
+   "fuzz.js, strict build"
+  ],
+  [
+   "core/update.cpp save",
+   "When the system last looked was kept in a number that would have run over in 2038.",
+   "A day and a second.",
+   "update.js"
+  ],
+  [
+   "core/ui.cpp tabs",
+   "On a page with tabs and no list, the side keys did nothing and nothing said so.",
+   "‹ and › stand on the front keys, and the side keys change the tab too.",
+   "crawl.js: a key at the side goes where ‹ or › points"
+  ],
+  [
+   "core/apps/card.cpp",
+   "The page put 8 KB on the stack of a task that has 8 KB: the X3 restarted.",
+   "Shared rooms; no function may take more than 1600 bytes.",
+   "tools/port.js"
+  ],
+  [
+   "core/data.cpp news",
+   "With Remote testing on, the X3 had no 16 KB left in one piece, and no news came.",
+   "The big rooms are shared: 32.7 KB more are free.",
+   "tools/build.js --riscv, tools/port.js, pictures.js"
+  ],
+  [
+   "core/apps/weather.cpp graph",
+   "Numbers stood on the gray band.",
+   "They clear a place for themselves.",
+   "weather.js: numbers on the gray"
+  ],
+  [
+   "core/apps/weather.cpp explained",
+   "“Dots: chance, up to 0%”, with a row of dots on the line.",
+   "Nothing is said and drawn about nothing.",
+   "weather.js: a day without anything"
+  ],
+  [
+   "core/apps/reversi.cpp revKey",
+   "From a begun game there was no way to a new one, or to another strength.",
+   "Hold OK: Start again, Easier or harder.",
+   "games.js: from a begun one to another"
+  ],
+  [
+   "core/article.cpp named",
+   "Words meant for a screen reader stood in the text (“he wrote, external on X”).",
+   "They are left out.",
+   "article.js: words for those who listen"
+  ],
+  [
+   "core/apps/games.cpp saveScores",
+   "Opened without the card, the games wrote empty scores over the real ones once it was back.",
+   "Nothing is written over what was not read.",
+   "lost.js: games begun without a card"
+  ],
+  [
+   "core/data.cpp keep",
+   "A story read while newer news came in was kept with the words of another one.",
+   "It is taken from the file its list came from.",
+   "lost.js: news that comes in while one is read"
+  ],
+  [
+   "core/data.cpp hash",
+   "Two stories with one headline shared their read mark and their place under Kept.",
+   "The address counts too. What was marked as read before is new once more.",
+   "lost.js: two with one headline"
+  ],
+  [
+   "core/data.cpp full",
+   "A full card was blamed on the news source.",
+   "It says that the card can’t be written.",
+   "lost.js: the card is full when the news comes"
+  ],
+  [
+   "core/shell.cpp",
+   "After a clock that ran ahead the news was not fetched until that day came.",
+   "A fetch from the future counts as none.",
+   "lost.js: fetched in a time to come"
+  ],
+  [
+   "core/pet.cpp",
+   "A Companion whose file could not be read was written over with an egg; a clock set back made it hatch again.",
+   "Its file stays, and is read again later.",
+   "lost.js: a Companion that cannot be read"
+  ],
+  [
+   "core/power.cpp note",
+   "The three months of the battery were written over when the file could not be read, and days of a wrong clock stayed.",
+   "They stay, and days still to come go.",
+   "lost.js: the battery’s days and a wrong clock"
+  ],
+  [
+   "core/apps/files.cpp binClock",
+   "A clock that jumped by a month emptied the bin at once.",
+   "The month is counted in days the X3 was there.",
+   "lost.js: the bin and a wrong clock"
+  ],
+  [
+   "core/data.cpp cal::parse",
+   "“22:00-01:00” ended before it began.",
+   "It goes on to midnight.",
+   "lost.js: what goes on past midnight"
+  ],
+  [
+   "core/apps/files.cpp notesLoad",
+   "A note whose writing was cut off by an empty battery was gone from the list.",
+   "The one before comes back.",
+   "lost.js: a note that was being written over"
+  ],
+  [
+   "core/apps/settings.cpp GR",
+   "Thirteen groups in one long list, and lines where nobody looks for them: news under Network, your name under Start.",
+   "Four headings with three groups each; as a list, tiles or chapters.",
+   "settings.js"
+  ],
+  [
+   "port/x3/main/main.cpp",
+   "The chip went into light sleep in the same moment as Wi-Fi began on the lock. It may be why the X3 stood still at five in the morning.",
+   "It looks again after each tick, and never sleeps while Wi-Fi is on.",
+   "none: the emulator has no Wi-Fi and no sleep"
+  ],
+  [
+   "port/x3/main/ble.cpp",
+   "A line that broke while it was being made safe made the X3 forget the keyboard.",
+   "It forgets one only while you pair.",
+   "none: the emulator has no Bluetooth"
+  ],
+  [
+   "port/x3/main/net.cpp hal_join",
+   "Choosing a network failed with “The network said no” while the X3 still tried the old one.",
+   "The old try gives way.",
+   "none: the emulator has no Wi-Fi"
+  ],
+  [
+   "port/x3/main/card.cpp hal_close",
+   "A file that could not be closed once stayed locked until the next start.",
+   "The card is read in anew.",
+   "format.js"
+  ],
+  [
+   "port/x3/main/hidmap.cpp read",
+   "A keyboard that asks for four thousand million keys stopped the X3.",
+   "Such a description is left at that point.",
+   "device.js"
+  ],
+  [
+   "port/x3/main/board.cpp hal_off",
+   "Off and Format took the card away while the news was still being written.",
+   "They wait until nobody writes.",
+   "none: the emulator fetches in one piece"
+  ],
+  [
+   "core/shell.cpp behind",
+   "In the night the clocks go forward, an appointment just after the hour that is left out got no reminder.",
+   "The minutes that really went by count, and it says how many are left.",
+   "lost.js"
+  ],
+  [
+   "core/apps/games.cpp Mines",
+   "The time went on while the X3 was locked, and a clock set back made a best of one second.",
+   "It counts as Sudoku does: two minutes for one key at most.",
+   "games.js"
+  ],
+  [
+   "core/apps/reversi.cpp think",
+   "On Easy it mixed up what its moves were worth, and sometimes took a bad one it didn’t mean to.",
+   "It takes one of the good ones, as it was meant.",
+   "games.js"
+  ],
+  [
+   "core/apps/nonograms.cpp",
+   "Opening another picture or level without playing it threw away the one that was begun. So did “Another level” in Sokoban, and a game of more than 1200 steps.",
+   "All three keep it.",
+   "games.js"
+  ],
+  [
+   "core/shell.cpp lock",
+   "A game was written to the card only when it was left. If the X3 stopped on the lock, it was gone.",
+   "It is written when the X3 locks.",
+   "games.js"
+  ],
+  [
+   "core/start.cpp If found",
+   "Turned, the words beside the code stood on the left of their half, and before that right at the line. No test measured a line that a message covers in part.",
+   "They stand in the middle of their half, as do the words beside a Sudoku, a picture, the mines, a code and the egg. A line counts as long as a piece of it can be seen.",
+   "start.js, and the rules every page is measured by"
+  ],
+  [
+   "core/apps/time.cpp Habits",
+   "If the page stood open past midnight, or the X3 lay on the lock overnight, the next tick moved every ticked day by one. A clock that was set back took the days ahead of it away.",
+   "It reads the days anew when the day changes, and keeps what lies ahead.",
+   "lost.js"
+  ],
+  [
+   "core/apps/time.cpp Focus",
+   "The week stayed on yesterday when the page stood open overnight, and after a restart a rest was counted as a round of work.",
+   "The week goes along, and the rest is written down with its timer.",
+   "lost.js"
+  ],
+  [
+   "core/apps/plan.cpp Today",
+   "Left open overnight it said “Yesterday” in the morning.",
+   "It goes along to the new day. Another day that was looked at stays.",
+   "lost.js"
+  ],
+  [
+   "core/decode.cpp PNG",
+   "A piece of a PNG that says it is almost 4 GB long pointed back into the file, and the X3 went round in it for ever. Such a file can come with an article from the web.",
+   "A piece longer than the format allows is damaged, and the page says so.",
+   "pictures.js"
+  ],
+  [
+   "core/start.cpp logoAt",
+   "While the night came in over the logo, its edge just missed a stem of the N and left a sliver of a few dots.",
+   "The edge goes through the middle of the stems.",
+   "start.js"
+  ],
+  [
+   "core/shell.cpp setup",
+   "Holding Back on “Your own face” in a setup opened once more left Home drawing the lock’s widgets, over one another, and read past the list of apps. Back on “Hello” did nothing.",
+   "The page is closed properly, and Back on Hello goes Home.",
+   "lost.js"
+  ],
+  [
+   "core/reader.cpp",
+   "A text of more than 64 KB jumped to its first page when the X3 was turned or the letters got another size.",
+   "It keeps its place, and going back from there leaves no word out.",
+   "lost.js"
+  ],
+  [
+   "core/shell.cpp the unlock keys",
+   "Asked for once and not answered, they stood there all night in the place of the clock, and the X3 did not sleep properly.",
+   "After a minute the lock is there again, with what was missed.",
+   "lost.js"
+  ],
+  [
+   "core/data.cpp tidy",
+   "A whole article was deleted while it was read, when a fetch brought a list without it. The pages went blank.",
+   "The one that is open stays until it is left. A file that is gone says so.",
+   "lost.js"
+  ],
+  [
+   "core/shell.cpp alerts",
+   "A reminder that fell due while another alert stood was lost, and a second alert wiped the first away. An arrow that was held took an alert away before it was seen.",
+   "One comes after the other, the lock says how many were missed, and a held key takes nothing away.",
+   "lost.js"
+  ],
+  [
+   "core/apps/tools.cpp Calculator",
+   "Some thirty brackets in one another took more stack than the X3 has.",
+   "Twelve are the most, and it says so.",
+   "lost.js"
+  ],
+  [
+   "core/apps/settings.cpp unlock keys",
+   "In the very first setup, holding Back counted as one of the five keys and did not leave the page.",
+   "It leaves it.",
+   "lost.js"
+  ],
+  [
+   "core/apps/weather.cpp",
+   "Left open on the last day over midnight, one page showed an eighth day out of nowhere.",
+   "It stands on the last day there is.",
+   "lost.js"
+  ],
+  [
+   "core/apps/petgames.cpp Catch",
+   "An arrow held a little too long counted as a second catch.",
+   "Once is once.",
+   "pet.js"
+  ],
+  [
+   "core/apps/news.cpp",
+   "A fetch that ended under an open menu changed the list: “Keep it” kept another story. The sixty-first story that was kept cost the oldest without a word.",
+   "The list waits for the menu, and with sixty it says so.",
+   "lost.js"
+  ],
+  [
+   "core/shell.cpp timers",
+   "When the clock was set, a timer ran on for as much longer or ended at once.",
+   "What runs goes on for as long as it was meant to.",
+   "lost.js"
+  ],
+  [
+   "core/shell.cpp screenshot",
+   "On a full card half a picture stayed.",
+   "It is taken away.",
+   "lost.js"
+  ]
+ ],
+ "x3": {
+  "core/apps/files.cpp isText": "yes",
+  "core/apps/files.cpp isPic": "yes",
+  "core/apps/files.cpp fileRow": "yes",
+  "core/apps/files.cpp showPic": "yes",
+  "core/apps/files.cpp go": "yes",
+  "core/apps/files.cpp pasteHere": "yes",
+  "core/apps/files.cpp ready": "partly",
+  "core/apps/files.cpp fileMenu": "partly",
+  "core/apps/files.cpp about": "partly",
+  "core/apps/files.cpp filesDraw": "yes",
+  "core/apps/files.cpp filesKey": "partly",
+  "core/apps/files.cpp noteRow": "yes",
+  "core/apps/files.cpp keepNew": "yes",
+  "core/apps/files.cpp newNote": "yes",
+  "core/apps/files.cpp keepOld": "yes",
+  "core/apps/files.cpp tickRow": "yes",
+  "core/apps/files.cpp noteMenu": "partly",
+  "core/apps/files.cpp notesDraw": "partly",
+  "core/apps/files.cpp notesKey": "yes",
+  "core/apps/games.cpp g2048Draw": "partly",
+  "core/apps/games.cpp g2048Key": "yes",
+  "core/apps/games.cpp minesDraw": "partly",
+  "core/apps/games.cpp state2048": "yes",
+  "core/apps/games.cpp gamesDraw": "partly",
+  "core/apps/news.cpp N": "yes",
+  "core/apps/news.cpp row": "yes",
+  "core/apps/news.cpp feedRow": "yes",
+  "core/apps/news.cpp knownRow": "yes",
+  "core/apps/news.cpp addFeed": "yes",
+  "core/apps/news.cpp feedPick": "yes",
+  "core/apps/news.cpp sources": "yes",
+  "core/apps/news.cpp more": "yes",
+  "core/apps/news.cpp newsDraw": "yes",
+  "core/apps/plan.cpp fmtStart": "yes",
+  "core/apps/plan.cpp often": "yes",
+  "core/apps/plan.cpp newEvent": "yes",
+  "core/apps/plan.cpp dueWords": "yes",
+  "core/apps/plan.cpp moreRow": "yes",
+  "core/apps/plan.cpp dueMenu": "yes",
+  "core/apps/plan.cpp tick": "yes",
+  "core/apps/plan.cpp repeatMenu": "partly",
+  "core/apps/plan.cpp newTodo": "yes",
+  "core/apps/plan.cpp clearDone": "yes",
+  "core/apps/plan.cpp taskMenu": "partly",
+  "core/apps/plan.cpp todoDraw": "yes",
+  "core/apps/plan.cpp D": "yes",
+  "core/apps/plan.cpp dayRow": "yes",
+  "core/apps/plan.cpp todayDraw": "yes",
+  "core/apps/plan.cpp addMenu": "yes",
+  "core/apps/plan.cpp changed": "yes",
+  "core/apps/plan.cpp eventMenu": "yes",
+  "core/apps/plan.cpp calDraw": "yes",
+  "core/apps/plan.cpp calKey": "yes",
+  "core/apps/settings.cpp Q": "partly",
+  "core/apps/settings.cpp line": "yes",
+  "core/apps/settings.cpp groupRow": "partly",
+  "core/apps/settings.cpp row": "yes",
+  "core/apps/settings.cpp setFind": "yes",
+  "core/apps/settings.cpp netRow": "yes",
+  "core/apps/settings.cpp join": "yes",
+  "core/apps/settings.cpp bleRow": "yes",
+  "core/apps/settings.cpp catRow": "yes",
+  "core/apps/settings.cpp keyCats": "yes",
+  "core/apps/settings.cpp keyIn": "partly",
+  "core/apps/settings.cpp about_": "yes",
+  "core/apps/settings.cpp firstPage": "partly",
+  "core/apps/settings.cpp listPage": "yes",
+  "core/apps/settings.cpp chooser": "yes",
+  "core/apps/settings.cpp setDraw": "yes",
+  "core/apps/settings.cpp openItem": "partly",
+  "core/apps/settings.cpp byHand": "yes",
+  "core/apps/settings.cpp keyRemote": "yes",
+  "core/apps/settings.cpp setKey": "yes",
+  "core/apps/time.cpp cityMenu": "yes",
+  "core/apps/time.cpp worldRow": "yes",
+  "core/apps/time.cpp clockDraw": "yes",
+  "core/apps/time.cpp clockKey": "yes",
+  "core/apps/time.cpp focusEnded": "yes",
+  "core/apps/time.cpp focusRing": "yes",
+  "core/apps/time.cpp focusChart": "yes",
+  "core/apps/time.cpp focusDraw": "yes",
+  "core/apps/time.cpp habSave": "yes",
+  "core/apps/time.cpp newHabit": "yes",
+  "core/apps/time.cpp habitsDraw": "yes",
+  "core/apps/time.cpp habitsKey": "yes",
+  "core/apps/tools.cpp write": "yes",
+  "core/apps/tools.cpp calcNow": "partly",
+  "core/apps/tools.cpp calcDraw": "yes",
+  "core/apps/tools.cpp calcType": "yes",
+  "core/apps/tools.cpp press": "yes",
+  "core/apps/tools.cpp Z": "yes",
+  "core/apps/tools.cpp walRename": "yes",
+  "core/apps/tools.cpp newCard": "yes",
+  "core/apps/tools.cpp codePage": "yes",
+  "core/apps/tools.cpp walletDraw": "yes",
+  "core/apps/tools.cpp walletKey": "yes",
+  "core/apps/tools.cpp levelDraw": "yes",
+  "core/apps/weather.cpp days": "partly",
+  "core/apps/weather.cpp weatherDraw": "yes",
+  "core/data.cpp moonAt": "yes",
+  "core/data.cpp lunar": "yes",
+  "core/gfx.cpp probeAgain": "yes",
+  "core/gfx.cpp t_spoiled": "yes",
+  "core/gfx.cpp probeSmall": "yes",
+  "core/gfx.cpp probeCut": "yes",
+  "core/gfx.cpp probeCover": "yes",
+  "core/home.cpp drawGallery": "yes",
+  "core/home.cpp lift": "yes",
+  "core/home.cpp keyGallery": "yes",
+  "core/home.cpp drawHome": "yes",
+  "core/home.cpp catIcon": "yes",
+  "core/home.cpp catAsk": "yes",
+  "core/home.cpp categories": "yes",
+  "core/home.cpp moveCat": "yes",
+  "core/home.cpp homeMenu": "yes",
+  "core/home.cpp drawOwn": "yes",
+  "core/home.cpp ownOpen": "yes",
+  "core/home.cpp ownDraw": "yes",
+  "core/home.cpp ownMenu": "yes",
+  "core/home.cpp ownKey": "yes",
+  "core/home.cpp drawQuick": "partly",
+  "core/home.cpp keyQuick": "partly",
+  "core/lock.cpp weatherLine": "yes",
+  "core/lock.cpp eventRows": "yes",
+  "core/lock.cpp todoPart": "yes",
+  "core/lock.cpp newsPart": "yes",
+  "core/lock.cpp eventsPart": "yes",
+  "core/lock.cpp weatherBox": "yes",
+  "core/lock.cpp faceTab": "yes",
+  "core/lock.cpp allEvents": "yes",
+  "core/lock.cpp timeWords": "yes",
+  "core/lock.cpp headlines": "yes",
+  "core/lock.cpp facePicture": "yes",
+  "core/reader.cpp draw": "yes",
+  "core/shell.cpp searchKey": "partly",
+  "core/shell.cpp busy": "yes",
+  "core/shell.cpp shot": "yes",
+  "core/shell.cpp stop": "yes",
+  "core/shell.cpp behind": "yes",
+  "core/shell.cpp drawAlert": "yes",
+  "core/shell.cpp drawCode": "yes",
+  "core/shell.cpp cleanGlass": "yes",
+  "core/shell.cpp x3_event": "yes",
+  "core/sys.cpp daysIn": "partly",
+  "core/sys.cpp fmtTime": "yes",
+  "core/sys.cpp fmtRange": "yes",
+  "core/sys.cpp fmtRel": "yes",
+  "core/sys.cpp fmtSpan": "yes",
+  "core/sys.cpp fmtAgo": "yes",
+  "core/sys.cpp fmtSize": "partly",
+  "core/sys.cpp fmtTemp": "partly",
+  "core/sys.cpp appBy": "partly",
+  "core/sys.cpp ownDefault": "yes",
+  "core/sys.cpp homeDefault": "yes",
+  "core/sys.cpp homeApp": "yes",
+  "core/sys.cpp catWrong": "yes",
+  "core/sys.cpp readCat": "yes",
+  "core/sys.cpp loadSettings": "yes",
+  "core/sys.cpp saveSettings": "yes",
+  "core/sys.cpp fileName": "yes",
+  "core/ui.cpp sheetTitle": "yes",
+  "core/ui.cpp insert": "yes",
+  "core/ui.cpp drawKeyboard": "yes",
+  "core/ui.cpp finish": "yes",
+  "core/ui.cpp keyKeyboard": "yes",
+  "core/ui.cpp typedNav": "yes",
+  "core/ui.cpp t_row": "yes",
+  "core/ui.cpp t_menu": "yes",
+  "core/ui.cpp t_text": "yes",
+  "core/ui.cpp t_at": "yes",
+  "core/ui.cpp drawModal": "yes",
+  "core/widgets.cpp events": "yes",
+  "core/widgets.cpp agenda": "yes",
+  "core/widgets.cpp weatherNow": "yes",
+  "core/widgets.cpp tasks": "yes",
+  "core/widgets.cpp findNext": "yes",
+  "core/widgets.cpp wWeather": "yes",
+  "core/widgets.cpp wNext": "yes",
+  "core/widgets.cpp wNews": "yes",
+  "core/widgets.cpp wTodo": "yes",
+  "core/widgets.cpp wNote": "yes",
+  "core/widgets.cpp wHabits": "yes",
+  "core/widgets.cpp wFocus": "yes",
+  "core/widgets.cpp wSun": "yes",
+  "core/widgets.cpp wBattery": "yes",
+  "core/widgets.cpp wPicture": "partly",
+  "core/apps/battery.cpp head": "yes",
+  "core/apps/battery.cpp volts": "yes",
+  "core/apps/battery.cpp figures": "yes",
+  "core/apps/battery.cpp now_": "yes",
+  "core/apps/battery.cpp readPast": "yes",
+  "core/apps/battery.cpp takers": "yes",
+  "core/apps/battery.cpp past": "yes",
+  "core/apps/battery.cpp age": "yes",
+  "core/apps/battery.cpp healthRow": "yes",
+  "core/apps/battery.cpp setRow": "yes",
+  "core/apps/battery.cpp options": "yes",
+  "core/apps/battery.cpp battDraw": "yes",
+  "core/apps/battery.cpp lists": "partly",
+  "core/apps/battery.cpp health": "partly",
+  "core/apps/battery.cpp battKey": "partly",
+  "core/apps/card.cpp gb": "yes",
+  "core/apps/card.cpp kbs": "yes",
+  "core/apps/card.cpp room": "yes",
+  "core/apps/card.cpp about": "yes",
+  "core/apps/card.cpp testOn": "yes",
+  "core/apps/card.cpp speed": "yes",
+  "core/apps/card.cpp setRow": "yes",
+  "core/apps/card.cpp options": "yes",
+  "core/apps/card.cpp cardDraw": "yes",
+  "core/apps/card.cpp cardBrief": "yes",
+  "core/apps/card.cpp lists": "partly",
+  "core/apps/card.cpp maker": "partly",
+  "core/apps/card.cpp cardKey": "partly",
+  "core/apps/companion.cpp lists": "partly",
+  "core/apps/companion.cpp pickDraw": "partly",
+  "core/apps/companion.cpp petDraw": "partly",
+  "core/apps/maze.cpp mazeState": "yes",
+  "core/apps/maze.cpp mazeDraw": "yes",
+  "core/apps/maze.cpp mazeKey": "partly",
+  "core/apps/news.cpp wait": "yes",
+  "core/apps/reversi.cpp levelRow": "yes",
+  "core/apps/reversi.cpp revState": "yes",
+  "core/apps/reversi.cpp revDraw": "yes",
+  "core/apps/reversi.cpp lists": "partly",
+  "core/apps/reversi.cpp settle": "partly",
+  "core/apps/reversi.cpp revKey": "partly",
+  "core/apps/search.cpp kindIcon": "yes",
+  "core/apps/search.cpp row": "yes",
+  "core/apps/search.cpp searchDraw": "yes",
+  "core/apps/search.cpp searchKey": "yes",
+  "core/apps/search.cpp whenSaid": "partly",
+  "core/apps/search.cpp files": "partly",
+  "core/apps/search.cpp ask_": "partly",
+  "core/apps/search.cpp menu_": "partly",
+  "core/apps/settings.cpp stands_": "yes",
+  "core/apps/settings.cpp updateIs": "yes",
+  "core/apps/settings.cpp tiles": "yes",
+  "core/apps/settings.cpp askWords": "partly",
+  "core/apps/settings.cpp keyList": "partly",
+  "core/apps/sudoku.cpp levelRow": "yes",
+  "core/apps/sudoku.cpp sudokuState": "yes",
+  "core/apps/sudoku.cpp sudokuDraw": "yes",
+  "core/apps/sudoku.cpp lists": "partly",
+  "core/apps/sudoku.cpp look": "partly",
+  "core/apps/sudoku.cpp more": "partly",
+  "core/apps/sudoku.cpp sudokuKey": "partly",
+  "core/apps/update.cpp mainPage": "yes",
+  "core/apps/update.cpp updDraw": "yes",
+  "core/apps/update.cpp row": "partly",
+  "core/apps/update.cpp known": "partly",
+  "core/apps/weather.cpp lists": "yes",
+  "core/apps/weather.cpp from8": "yes",
+  "core/apps/weather.cpp explained": "yes",
+  "core/apps/weather.cpp airWord": "partly",
+  "core/apps/weather.cpp windWord": "partly",
+  "core/apps/weather.cpp words": "partly",
+  "core/apps/games.cpp stateMines": "partly",
+  "core/start.cpp lists": "partly",
+  "core/shell.cpp x3_init": "partly",
+  "core/data.cpp lists": "partly",
+  "core/gfx.cpp lists": "partly",
+  "core/lock.cpp lists": "partly",
+  "core/picture.cpp lists": "partly",
+  "core/sys.cpp lists": "partly",
+  "core/ui.cpp lists": "partly",
+  "core/update.cpp lists": "partly"
+ }
+}

@@ -1,0 +1,14 @@
+// Remote testing over the network, on the X3's own kind of chip in Espressif's emulator: port/x3/main/air.cpp at one end, device/air.py at the other, with a
+// good computer and with callers nobody wants. First: node tools/port.js emulator. node tests/remote.js [good | bad | slow]: without one, all three side by side
+const path = require('path'), net = require('net'), crypto = require('crypto'), { spawn } = require('child_process'), L = require('./lib.js'), Q = require('./qemu.js'), { Card } = require('../sim/machine.js'), part = process.argv[2], t = new L.T('remote' + (part ? ', ' + part : '')), UTC = L.UTC;
+if (!part) { for (const p of ['good', 'bad', 'slow']) spawn(process.execPath, [__filename, p], { stdio: 'inherit' }).on('close', c => { if (c) process.exitCode = 1; }); return; }
+const free = () => new Promise(go => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => go(p)); }); });
+(async () => {
+  const port = await free(), key = crypto.randomBytes(32), check = crypto.createHmac('sha256', key).update('Noir key').digest().subarray(0, 4), hex = key.toString('hex') + check.toString('hex'), card = new Card(), t0 = Date.now(); let py = '', done;
+  const bad = hex.slice(0, 20) + (hex[20] === '0' ? '1' : '0') + hex.slice(21); card.put('/script.txt', ['n p' + bad, 'n p' + hex.slice(1), 'n p' + hex + 'a', 'n p' + hex].join('\n'), UTC); // over the cable a sign may get lost or change: such a key is not taken
+  const ready = new Promise(go => { done = go; }), run = Q.run(Q.flash(card, UTC), 170000, ['-nic', `user,model=open_eth,hostfwd=tcp:127.0.0.1:${port}-:3113,hostfwd=udp:127.0.0.1:${port}-:3113`], d => { if (/\nlistens/.test(d)) done(true); }); run.then(() => done(false));
+  const python = (what, ...a) => new Promise(go => { const p = spawn('python', [path.join(__dirname, what), ...a], { env: { ...process.env, PYTHONUTF8: '1' } }); p.stdout.on('data', d => { py += d; }); p.stderr.on('data', d => { py += d; }); p.on('close', c => { t.eq(what + ' went through all of it', c, 0); go(); }); });
+  if (part === 'good') await python('pair.py'); if (await ready) await python('remote.py', String(port), key.toString('hex'), part);
+  const { why, text } = await run; t.is('it ran to the end', !why, why + ': ' + text.slice(-1500)); t.eq('a key that came over wrong is not taken, a whole one is', [...text.matchAll(/^= \d (not paired|paired)\r?$/gm)].map(m => m[1]), ['not paired', 'not paired', 'not paired', 'paired']); t.is('turned off, it is off', /= off 0 0/.test(text));
+  const said = py.split(/\r?\n/).filter(Boolean); for (const l of said) { const [how, name, seen] = l.split('\t'); if (how === 'good' || how === 'bad') t.is(name, how === 'good', seen); else t.is('python', false, l); } t.is('it checked something', said.length > 1, said.length); if (process.env.SAY) console.log(text.slice(-3000), py); console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`); t.end();
+})();

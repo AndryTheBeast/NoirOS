@@ -1,0 +1,13 @@
+NoirOS versions 1 99a6e441c8d3b52dd9e8846c4f27c5933921fb8290ba85c19ca2bab3464a9ec0a454781299def6c4d9e39694ce9122b163a93613a593c0115026e823c70dbd90
+version 1.0.0 2026-12-31 3268704 295e58f1d0e969725ce22c5240653882f04863428240d40dfebac8c75ddb5cda noiros-1.0.0.bin 1
+The first version for everybody.
+- News from any feed, and the whole article when a source sends only a summary
+- A lock screen that is new every minute, with nine faces and one you build yourself
+- Today, Calendar, To-Do, Notes, Habits, Focus and Clock
+- Weather with a page each for temperature, rain, wind and humidity
+- The battery and the memory card in full
+- Files and pictures in smooth grays, with a bin
+- Search over everything
+- Seven games, and a companion that keeps a diary
+- Any Bluetooth keyboard, and every page also on its side
+- Updates over Wi-Fi, and the way back to the version before

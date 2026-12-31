@@ -1,0 +1,5 @@
+# The emulator writes to its serial port, and a piece of its flash is the card
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.emulator.csv"
+# its network plug, to try the fetching
+CONFIG_ETH_USE_OPENETH=y

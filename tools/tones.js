@@ -1,0 +1,8 @@
+// The numbers behind smooth pictures, written to core/gen/tones.inc. node tools/tones.js
+// LIN: how much light each of the 256 steps of an ordinary picture (sRGB) stands for. DIFF: how the error is spread for each tone between
+// two grays: V. Ostromoukhov, "A Simple and Efficient Error-Diffusion Algorithm", 2001; his key tones, the ones between them mixed.
+const fs = require('fs'), path = require('path'), lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+const OT = { 0: [13, 0, 5], 1: [13, 0, 5], 2: [21, 0, 10], 3: [7, 0, 4], 4: [8, 0, 5], 10: [47, 3, 28], 22: [4, 1, 2.5], 32: [3, 2, 1.5], 44: [7, 7, 4], 64: [25, 28, 16], 72: [45, 50, 37], 77: [4, 5, 4], 85: [40, 40, 34], 95: [4, 4, 2.7], 102: [2, 2, 1.2], 107: [4, 4, 2.6], 112: [45, 37, 21], 127: [4, 3, 1] }, K = Object.keys(OT).map(Number);
+const A = [], B = []; for (let t = 0; t < 128; t++) { let i = 0; while (i + 2 < K.length && K[i + 1] <= t) i++; const a = K[i], b = K[i + 1], u = (t - a) / (b - a), n = c => c.map(v => v / (c[0] + c[1] + c[2])), p = n(OT[a]), q = n(OT[b]), c = p.map((v, j) => v * (1 - u) + q[j] * u); A.push(Math.round(c[0] * 256)); B.push(Math.round(c[1] * 256)); }
+const rows = (a, n) => a.map((v, i) => v + (i === a.length - 1 ? '' : ',') + (i % n === n - 1 ? '\n' : ' ')).join('').trim();
+fs.writeFileSync(path.join(__dirname, '../core/gen/tones.inc'), `// made by tools/tones.js\nstatic const u16 LIN[256] = {\n${rows(Array.from({ length: 256 }, (_, i) => Math.round(65535 * lin(i))), 16)}};\nstatic const u8 DIFF[2][128] = {{\n${rows(A, 32)}}, {\n${rows(B, 32)}}};\n`);

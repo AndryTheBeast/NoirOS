@@ -1,0 +1,465 @@
+package main
+
+// Bakes the Companion's pictures for NoirOS (Xteink X3): every place, every animal of every age, its moods as what they
+// change about it, and all it can wear. Run by tools/pets.py in a copy of KindleOS; the drawings are KindleOS's own.
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"runtime"
+	"strings"
+	"sync"
+	"testing"
+)
+
+var x3Bare bool
+
+const x3W, x3H, x3K = 480, 392, 4
+
+// what a dot can be: 0 as it was, 1 nothing there, 2 white, 3 to 6 the tones from light to dark, 7 black
+var x3Level = map[uint8]uint8{0xec: 1, 0xff: 2, 0xd8: 3, 0xc0: 4, 0x80: 5, 0x40: 6, 0x00: 7}
+
+type x3Map struct {
+	w, h int
+	p    []uint8
+}
+
+func x3Flat(svg string) []byte {
+	return []byte(strings.NewReplacer("url(#g12)", "#d8d8d8", "url(#g25)", "#c0c0c0", "url(#g50)", "#808080", "url(#g75)", "#404040").Replace(svg))
+}
+func x3Classes(svg string, w, h int) x3Map {
+	g, err := svgRasterTones(x3Flat(svg), w*x3K, h*x3K)
+	if err != nil {
+		panic(err)
+	}
+	m := x3Map{w, h, make([]uint8, w*h)}
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			var n [8]int
+			dark := 0
+			for j := 0; j < x3K; j++ {
+				for i := 0; i < x3K; i++ {
+					v := g.GrayAt(x*x3K+i, y*x3K+j).Y
+					dark += 255 - int(v)
+					if c, ok := x3Level[v]; ok {
+						n[c]++
+					}
+				}
+			}
+			best := 0
+			for c := 1; c < 8; c++ {
+				if n[c] >= n[best] && n[c] > 0 {
+					best = c
+				}
+			}
+			if best == 0 { // all of it an edge
+				best = 2
+				if dark/(x3K*x3K) > 110 {
+					best = 7
+				}
+			}
+			m.p[y*w+x] = uint8(best)
+		}
+	}
+	return m
+}
+
+var x3Mu sync.Mutex
+
+type x3Shot struct {
+	l  petLook
+	sc petScene
+}
+
+func x3Scene(bare bool, l petLook, sc petScene) x3Map {
+	x3Mu.Lock()
+	x3Bare = bare
+	s := petRoom(x3W*x3K, x3H*x3K, l, sc, "")
+	x3Bare = false
+	x3Mu.Unlock()
+	return x3Classes(s, x3W, x3H)
+}
+
+type x3Layer struct{ x, y, w, h, off int }
+
+type x3Book struct {
+	b    bytes.Buffer
+	seen map[string]int
+	sum  map[string]int
+}
+
+// a layer: what of now is another than was (was nil: all of it). Rows of runs: what a dot is times 28, and how many less one;
+// 252 the rest of the row as it was, 253 the row above once more, as often as the next byte says
+func (k *x3Book) put(kind string, now x3Map, was *x3Map) x3Layer {
+	at := func(x, y int) uint8 {
+		v := now.p[y*now.w+x]
+		if was != nil && was.p[y*now.w+x] == v {
+			return 0
+		}
+		return v
+	}
+	x0, y0, x1, y1 := now.w, now.h, 0, 0
+	for y := 0; y < now.h; y++ {
+		for x := 0; x < now.w; x++ {
+			v := at(x, y)
+			if v == 0 || was == nil && v == 1 {
+				continue
+			}
+			x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x+1), max(y1, y+1)
+		}
+	}
+	if x1 <= x0 {
+		return x3Layer{}
+	}
+	var out []byte
+	var last []byte
+	rep := -1
+	for y := y0; y < y1; y++ {
+		var row []byte
+		for x := x0; x < x1; {
+			v, n := at(x, y), 1
+			for x+n < x1 && at(x+n, y) == v {
+				n++
+			}
+			if v == 0 && x+n == x1 {
+				row = append(row, 252)
+				break
+			}
+			for r := n; r > 0; {
+				m := min(r, 28)
+				row = append(row, v*28+uint8(m-1))
+				r -= m
+			}
+			x += n
+		}
+		if last != nil && bytes.Equal(row, last) {
+			if rep >= 0 && out[rep] < 255 {
+				out[rep]++
+			} else {
+				out = append(out, 253, 1)
+				rep = len(out) - 1
+			}
+			continue
+		}
+		out = append(out, row...)
+		last, rep = row, -1
+	}
+	key := fmt.Sprint(x1-x0, y1-y0) + string(out)
+	off, ok := k.seen[key]
+	if !ok {
+		off = k.b.Len()
+		k.b.Write(out)
+		k.seen[key] = off
+		k.sum[kind] += len(out)
+	}
+	return x3Layer{x0, y0, x1 - x0, y1 - y0, off}
+}
+
+func (l x3Layer) String() string { return fmt.Sprintf("{%d, %d, %d, %d, %d}", l.x, l.y, l.w, l.h, l.off) }
+
+func TestX3Bake(t *testing.T) {
+	out := os.Getenv("X3_OUT")
+	if out == "" {
+		t.Skip()
+	}
+	kinds := []string{"owl", "fox", "blot", "cat"}
+	ages := []string{"baby", "child", "young", "grown", "wise"}
+	type job struct {
+		f   func() x3Map
+		m   x3Map
+	}
+	var jobs []*job
+	add := func(f func() x3Map) *job { j := &job{f: f}; jobs = append(jobs, j); return j }
+	scene := func(bare bool, l petLook, sc petScene) *job { return add(func() x3Map { return x3Scene(bare, l, sc) }) }
+	var wear, looks []string
+	for _, slot := range []string{"hat", "glasses", "neck"} {
+		for _, g := range petGoods {
+			if g.Slot == slot {
+				wear = append(wear, g.ID)
+			}
+		}
+	}
+	wear = append(wear, "round", "sporty", "neat", "cuddly", "bright", "dreamy", "bookish")
+	type look struct {
+		id string
+		l  petLook
+		sc petScene
+	}
+	all := []look{{"glad", petLook{Mood: "glad"}, petScene{}}, {"asleep", petLook{Mood: "asleep"}, petScene{}}, {"asleep_dark", petLook{Mood: "asleep"}, petScene{LampOff: true, Night: true}}, {"sleepy", petLook{Mood: "sleepy"}, petScene{}},
+		{"food", petLook{Mood: "wants", Wish: "food"}, petScene{}}, {"wash", petLook{Mood: "wants", Wish: "wash"}, petScene{}}, {"play", petLook{Mood: "wants", Wish: "play"}, petScene{}}, {"cuddle", petLook{Mood: "wants", Wish: "cuddle"}, petScene{}},
+		{"grumpy", petLook{Mood: "grumpy"}, petScene{}}, {"sick", petLook{Mood: "sick"}, petScene{}}, {"needs", petLook{Mood: "needs"}, petScene{}}, {"playing", petLook{Mood: "playing"}, petScene{}}, {"eating", petLook{Mood: "eating"}, petScene{}}, {"dusty", petLook{Mood: "calm", Dusty: true}, petScene{}},
+		{"tub0", petLook{Mood: "calm"}, petScene{Tub: 1}}, {"tub1", petLook{Mood: "calm"}, petScene{Tub: 1, Foam: 1}}, {"tub2", petLook{Mood: "calm"}, petScene{Tub: 1, Foam: 2}}, {"tub3", petLook{Mood: "calm"}, petScene{Tub: 1, Foam: 3}}, {"rinsed", petLook{Mood: "calm"}, petScene{Tub: 2}}, {"towel", petLook{Mood: "glad"}, petScene{Tub: 3}},
+		{"blanket", petLook{Mood: "asleep"}, petScene{LampOff: true, Night: true, Blanket: true}}, {"blanket_cap", petLook{Mood: "asleep", Hat: "nightcap"}, petScene{LampOff: true, Night: true, Blanket: true}}}
+	for _, l := range all {
+		looks = append(looks, l.id)
+	}
+	type animal struct {
+		base        *job
+		look, wear  []*job
+	}
+	pets := make([][]animal, len(kinds))
+	for i, kd := range kinds {
+		for _, age := range ages {
+			a := animal{base: scene(true, petLook{Kind: kd, Mood: "calm", Age: age}, petScene{})}
+			for _, l := range all {
+				x := l.l
+				x.Kind, x.Age = kd, age
+				a.look = append(a.look, scene(true, x, l.sc))
+			}
+			for n, w := range wear {
+				x := petLook{Kind: kd, Mood: "calm", Age: age}
+				switch {
+				case n < 9:
+					x.Hat = w
+				case n < 13:
+					x.Specs = w
+				case n < 18:
+					x.Neck = w
+				default:
+					x.Shape = w
+				}
+				a.wear = append(a.wear, scene(true, x, petScene{}))
+			}
+			pets[i] = append(pets[i], a)
+		}
+	}
+	var eggs [2][4]*job
+	for i := range eggs {
+		for c := range eggs[i] {
+			eggs[i][c] = scene(true, petLook{Kind: []string{"owl", "blot"}[i], Age: "egg", Crack: c}, petScene{})
+		}
+	}
+	gone := petLook{Kind: "fox", Mood: "calm", Age: "grown"}
+	books := []petBook{}
+	for i := 0; i < 60; i++ {
+		books = append(books, petBook{Title: fmt.Sprintf("Book %d", i*7919), Size: int64(200000 + (i*7919*7919)%5000000)})
+	}
+	base := scene(false, gone, petScene{Away: true})
+	places := []struct {
+		id string
+		j  *job
+	}{{"egg", scene(false, petLook{Kind: "fox", Age: "egg"}, petScene{Away: true})}, {"dark", scene(false, gone, petScene{Away: true, Night: true, LampOff: true})}, {"kitchen", scene(false, gone, petScene{Away: true, Place: "kitchen"})}, {"bath", scene(false, gone, petScene{Away: true, Place: "bath"})},
+		{"library", scene(false, gone, petScene{Away: true, Place: "library", Books: books})}, {"night", scene(false, gone, petScene{Away: true, Night: true})}}
+	seasons, skies := []string{"spring", "summer", "autumn", "winter"}, []string{"clear", "cloud", "fog", "rain", "snow", "storm"}
+	var garden [4][2][6]*job
+	for s := range garden {
+		for n := range garden[s] {
+			for k := range garden[s][n] {
+				garden[s][n][k] = scene(false, gone, petScene{Away: true, Place: "garden", Season: seasons[s], Sky: skies[k], Night: n == 1, Snowy: skies[k] == "snow"})
+			}
+		}
+	}
+	type thing struct {
+		id        string
+		in, plain *job
+	}
+	var room []thing
+	key := scene(false, gone, petScene{Away: true, Wall: "x3"})
+	for _, slot := range []string{"wall", "rug", "shelf", "window"} {
+		for _, g := range petGoods {
+			if g.Slot != slot {
+				continue
+			}
+			sc := petScene{Away: true, Wall: "x3"}
+			p := key
+			switch slot {
+			case "wall":
+				sc.Wall, p = g.ID, base
+			case "rug":
+				sc.Rug = g.ID
+			case "shelf":
+				sc.Shelf = g.ID
+			case "window":
+				sc.Window = g.ID
+			}
+			room = append(room, thing{g.ID, scene(false, gone, sc), p})
+		}
+	}
+	nothing := scene(true, gone, petScene{Away: true})
+	var props []thing
+	for _, id := range []string{"ball", "peekaboo", "blocks", "kite", "teddy", "potty", "tea", "medicine", "thermometer", "brush", "birthday"} {
+		props = append(props, thing{id, scene(true, gone, petScene{Away: true, Prop: id}), nothing})
+	}
+	var foods []thing
+	for _, f := range petFoods {
+		foods = append(foods, thing{f.ID, scene(true, gone, petScene{Away: true, Prop: f.ID}), nothing})
+	}
+	var mess []thing
+	for i := 0; i < 3; i++ {
+		for _, id := range []string{"drop", "crumbs"} {
+			m := []string{"", "", ""}[:i]
+			for n := range m {
+				m[n] = "crumbs"
+			}
+			sc, sp := petScene{Away: true, Mess: append(append([]string{}, m...), id)}, petScene{Away: true, Mess: m}
+			mess = append(mess, thing{id, scene(true, gone, sc), scene(true, gone, sp)})
+		}
+	}
+	var foodPic, goodPic []*job
+	for _, f := range petFoods {
+		id := f.ID
+		foodPic = append(foodPic, add(func() x3Map { x3Mu.Lock(); s := petFoodPicture(76*x3K, id, ""); x3Mu.Unlock(); return x3Classes(s, 76, 76) }))
+	}
+	for _, g := range petGoods {
+		id := g.ID
+		goodPic = append(goodPic, add(func() x3Map { x3Mu.Lock(); s := petGoodPicture(96*x3K, id, ""); x3Mu.Unlock(); return x3Classes(s, 96, 96) }))
+	}
+	var wg sync.WaitGroup
+	next := make(chan *job)
+	for i := 0; i < max(2, runtime.NumCPU()*3/4); i++ {
+		wg.Add(1)
+		go func() {
+			for j := range next {
+				j.m = j.f()
+			}
+			wg.Done()
+		}()
+	}
+	for _, j := range jobs {
+		next <- j
+	}
+	close(next)
+	wg.Wait()
+	k := &x3Book{seen: map[string]int{}, sum: map[string]int{}}
+	var h strings.Builder
+	list := func(pre string, ids []string) {
+		h.WriteString("enum { ")
+		for _, id := range ids {
+			h.WriteString(pre + strings.ToUpper(id) + ", ")
+		}
+		h.WriteString(pre + "N };\n")
+	}
+	ids := func(l []thing) (o []string) {
+		for _, x := range l {
+			o = append(o, x.id)
+		}
+		return
+	}
+	arr := func(l []x3Layer) string {
+		var s []string
+		for _, x := range l {
+			s = append(s, x.String())
+		}
+		return "{" + strings.Join(s, ", ") + "}"
+	}
+	layers := func(kind string, l []thing) (o []x3Layer) {
+		for _, x := range l {
+			o = append(o, k.put(kind, x.in.m, &x.plain.m))
+		}
+		return
+	}
+	h.WriteString("// The Companion's pictures: made by tools/pets.py from KindleOS's drawings. Not to be changed by hand.\n#pragma once\nstruct Layer { short x, y, w, h; unsigned off; };\n")
+	list("K_", nil)
+	h.Reset()
+	h.WriteString("// The Companion's pictures: made by tools/pets.py from KindleOS's own drawings. Not to be changed by hand.\n#pragma once\nstruct Layer { short x, y, w, h; unsigned off; };\n")
+	list("PK_", kinds)
+	list("PA_", ages)
+	list("LK_", looks)
+	list("WE_", wear)
+	list("RG_", ids(room))
+	list("PR_", ids(props))
+	list("FD_", ids(foods))
+	pl := []string{"room"}
+	for _, x := range places {
+		pl = append(pl, x.id)
+	}
+	list("PL_", pl)
+	var c strings.Builder
+	c.WriteString("extern const Layer PET[PK_N][PA_N], PET_LOOK[PK_N][PA_N][LK_N], PET_WEAR[PK_N][PA_N][WE_N], PET_EGG[2][4], PET_PLACE[PL_N], PET_GARDEN[4][2][6], PET_GOOD[RG_N], PET_PROP[PR_N], PET_FOOD[FD_N], PET_MESS[3][2], FOOD_PIC[FD_N], GOOD_PIC[];\nextern const unsigned long long PET_BITS[];\n")
+	h.WriteString(c.String())
+	var d strings.Builder
+	d.WriteString("// The Companion's pictures: made by tools/pets.py from KindleOS's own drawings. Not to be changed by hand.\n#include \"pets.h\"\n")
+	var b, lk, we []string
+	for i := range pets {
+		var b1, l1, w1 []string
+		for _, a := range pets[i] {
+			b1 = append(b1, k.put("animals", a.base.m, nil).String())
+			var l, w []x3Layer
+			for n, j := range a.look {
+				kind := "moods"
+				if n >= 14 {
+					kind = "bath and bed"
+				}
+				was := &a.base.m // a full tub is the empty one and its foam
+				if n >= 15 && n <= 18 {
+					was = &a.look[14].m
+				} else if n == 21 {
+					was = &a.look[20].m
+				}
+				l = append(l, k.put(kind, j.m, was))
+			}
+			for _, j := range a.wear {
+				w = append(w, k.put("worn", j.m, &a.base.m))
+			}
+			l1, w1 = append(l1, arr(l)), append(w1, arr(w))
+		}
+		b, lk, we = append(b, "{"+strings.Join(b1, ", ")+"}"), append(lk, "{"+strings.Join(l1, ",\n  ")+"}"), append(we, "{"+strings.Join(w1, ",\n  ")+"}")
+	}
+	d.WriteString("extern const Layer PET[PK_N][PA_N] = {" + strings.Join(b, ",\n") + "};\nextern const Layer PET_LOOK[PK_N][PA_N][LK_N] = {" + strings.Join(lk, ",\n") + "};\nextern const Layer PET_WEAR[PK_N][PA_N][WE_N] = {" + strings.Join(we, ",\n") + "};\n")
+	var e []string
+	for i := range eggs {
+		e = append(e, arr([]x3Layer{k.put("eggs", eggs[i][0].m, nil), k.put("eggs", eggs[i][1].m, nil), k.put("eggs", eggs[i][2].m, nil), k.put("eggs", eggs[i][3].m, nil)}))
+	}
+	d.WriteString("extern const Layer PET_EGG[2][4] = {" + strings.Join(e, ", ") + "};\n")
+	o := []x3Layer{k.put("places", base.m, nil)}
+	for _, x := range places {
+		was := &base.m
+		if x.id != "egg" && x.id != "night" {
+			was = nil
+		}
+		o = append(o, k.put("places", x.j.m, was))
+	}
+	d.WriteString("extern const Layer PET_PLACE[PL_N] = " + arr(o) + ";\n")
+	var gs []string
+	for s := range garden {
+		var gn []string
+		for n := range garden[s] {
+			var g []x3Layer
+			for q := range garden[s][n] {
+				was := &garden[s][n][0].m
+				if q == 0 {
+					was = nil
+				}
+				g = append(g, k.put("garden", garden[s][n][q].m, was))
+			}
+			gn = append(gn, arr(g))
+		}
+		gs = append(gs, "{"+strings.Join(gn, ", ")+"}")
+	}
+	d.WriteString("extern const Layer PET_GARDEN[4][2][6] = {" + strings.Join(gs, ",\n") + "};\n")
+	d.WriteString("extern const Layer PET_GOOD[RG_N] = " + arr(layers("room", room)) + ";\nextern const Layer PET_PROP[PR_N] = " + arr(layers("props", props)) + ";\nextern const Layer PET_FOOD[FD_N] = " + arr(layers("props", foods)) + ";\n")
+	ms := layers("props", mess)
+	d.WriteString("extern const Layer PET_MESS[3][2] = {" + arr(ms[:2]) + ", " + arr(ms[2:4]) + ", " + arr(ms[4:]) + "};\n")
+	var fp, gp []x3Layer
+	for _, j := range foodPic {
+		fp = append(fp, k.put("shop", j.m, nil))
+	}
+	for _, j := range goodPic {
+		gp = append(gp, k.put("shop", j.m, nil))
+	}
+	d.WriteString("extern const Layer FOOD_PIC[FD_N] = " + arr(fp) + ";\nextern const Layer GOOD_PIC[] = " + arr(gp) + ";\n")
+	raw := k.b.Bytes()
+	for len(raw)%8 != 0 {
+		raw = append(raw, 0)
+	}
+	d.WriteString("extern const unsigned long long PET_BITS[] = {")
+	for i := 0; i < len(raw); i += 8 {
+		if i%128 == 0 {
+			d.WriteString("\n")
+		}
+		v := uint64(0)
+		for n := 7; n >= 0; n-- {
+			v = v<<8 | uint64(raw[i+n])
+		}
+		fmt.Fprintf(&d, "0x%x,", v)
+	}
+	d.WriteString("\n};\n")
+	if err := os.WriteFile(out+"/pets.h", []byte(h.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(out+"/pets.inc", []byte(d.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	fmt.Println(len(jobs), "pictures,", len(raw), "bytes:", k.sum)
+}

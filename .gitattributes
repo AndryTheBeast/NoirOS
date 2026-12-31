@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.ttf binary
+*.png binary
+
+# drawn by a tool: no need to look at it line by line
+core/gen/** linguist-generated=true -diff

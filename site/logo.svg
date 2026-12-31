@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" color="#000">
+  <style>:root { --paper: #fff } @media (prefers-color-scheme: dark) { svg { color: #fff } :root { --paper: #000 } }</style>
+  <defs><clipPath id="l"><path d="M0 0H60V120H0Z"/></clipPath><clipPath id="r"><path d="M60 0H120V120H60Z"/></clipPath></defs>
+  <g id="mark">
+    <g clip-path="url(#l)"><rect width="120" height="120" rx="28" fill="currentColor"/><path d="M26 26H44V94H26ZM76 26H94V94H76ZM27 26H47L93 94H73Z" fill="var(--paper)"/></g>
+    <g clip-path="url(#r)"><rect x="4" y="4" width="112" height="112" rx="24" fill="var(--paper)" stroke="currentColor" stroke-width="8"/><path d="M26 26H44V94H26ZM76 26H94V94H76ZM27 26H47L93 94H73Z" fill="currentColor"/></g>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+# What the X3 is: ESP32-C3, 16 MB of flash, no other memory
+CONFIG_IDF_TARGET="esp32c3"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# a new firmware counts as good only once it says so itself; otherwise the next start goes back to the old one
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# our settings lie at the end of the place this firmware itself runs from (store.cpp), which IDF guards against by default
+CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y
+# the card: long names in UTF-8, sectors as a card has them, and no file opened twice while it is written
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+CONFIG_FATFS_API_ENCODING_UTF_8=y
+CONFIG_FATFS_CODEPAGE_850=y
+CONFIG_FATFS_SECTOR_512=y
+CONFIG_WL_SECTOR_SIZE_512=y
+CONFIG_FATFS_FS_LOCK=10
+# one task runs the OS. Measured: 3 KB of it at most, on the X3 and in the emulator with photos and articles. What is left over the network needs more
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_FREERTOS_HZ=1000
+# memory: what need not be the fastest runs from flash
+CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
+CONFIG_HEAP_PLACE_FUNCTION_INTO_FLASH=y
+CONFIG_SPI_MASTER_ISR_IN_IRAM=n
+CONFIG_ESP_WIFI_IRAM_OPT=n
+CONFIG_ESP_WIFI_RX_IRAM_OPT=n
+CONFIG_ESP_PHY_IRAM_OPT=n
+CONFIG_NEWLIB_NANO_FORMAT=y
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+# Wi-Fi fetches a few pages an hour: small buffers do
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=12
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=12
+CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=n
+CONFIG_ESP_WIFI_AMPDU_RX_ENABLED=n
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
+CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=n
+CONFIG_LWIP_IPV6=n
+CONFIG_LWIP_MAX_SOCKETS=7
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
+CONFIG_MBEDTLS_TLS_CLIENT_ONLY=y
+# who the server is gets checked while the line is made; afterwards its papers only take room
+CONFIG_MBEDTLS_SSL_KEEP_PEER_CERTIFICATE=n
+# Bluetooth: one keyboard, nothing else. The peripheral role stays, though the X3 never offers itself: only with it does NimBLE answer what a keyboard
+# asks (how long may a message be, what is your name). Without an answer a keyboard has to fall silent after 30 s, with the link still up
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
+CONFIG_BT_NIMBLE_GATT_SERVER=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=n
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_MAX_BONDS=4
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+CONFIG_BT_NIMBLE_LOG_LEVEL_NONE=y
+CONFIG_BT_CTRL_BLE_MAX_ACT=3
+CONFIG_BT_CTRL_RUN_IN_FLASH_ONLY=y

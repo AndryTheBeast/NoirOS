@@ -1,0 +1,22 @@
+# the backup of the X3 holds a Wi-Fi password: never into git
+device/backup/
+# the key of Remote testing: whoever has it can press the X3's keys
+device/private/
+device/esptool/lib/
+device/esptool/src/
+device/esptool/*.tar.gz
+
+# made anew by the tools
+build/
+__pycache__/
+*.pyc
+
+# the working notes for this PC (they stay local, as with KindleOS)
+.claude/
+/CLAUDE.md
+docs/NEXT-SESSION.md
+docs/NEXT-PROMPT.md
+docs/NEXT-PLAN.md
+docs/POINTS-1.0.0.md
+docs/RULES.md
+docs/briefings/

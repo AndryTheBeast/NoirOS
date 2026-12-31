@@ -1,0 +1,9 @@
+// Making a card new with the X3's own code, in the chip's emulator: the small card in its flash, and pretended ones as large as they come. Never a real one.
+// First: node tools/port.js emulator. Then: node tests/format.js
+const L = require('./lib.js'), Q = require('./qemu.js'), { Card } = require('../sim/machine.js'), t = new L.T('formatting'), UTC = L.UTC, card = new Card(), MB = [0, 34, 2000, 8000, 32000, 64000, 128000, 512000, 1000000];
+card.put('/script.txt', MB.map(m => 'f ' + m).join('\n'), UTC); card.put('/Notes/Old.txt', 'gone afterwards', UTC); const t0 = Date.now();
+Q.run(Q.flash(card, UTC), 60000, [], (n => text => { const k = (text.match(/^= \d/gm) || []).length, more = k > n; n = k; return more; })(0)).then(({ why, text }) => {
+  t.is('it ran to the end', !why, why + ': ' + text.slice(-1200)); const got = [...text.matchAll(/^= (\d) (\d+) before (-?\d+) (-?\d+) format (-?\d+) fat (-?\d+) pieces (-?\d+) kept (\d) things (\d+) open (\d+)/gm)].map(m => m.slice(1).map(Number)); t.eq('every card had its turn', got.length, MB.length);
+  t.eq('a file that could not be closed can be written again', (text.match(/^a file that could not be closed: (.*)/m) || [])[1], '-1, opened again 1 700 0, 700 of it');
+  got.forEach(([, mb, was, odd, r, fat, piece, kept, things, open], i) => { const n = mb ? mb + ' MB' : 'the small one'; t.eq(n + ': could it be read before', [was, odd], mb ? [0, 1] : [1, 0]); t.eq(n + ': formatted', r, 0); t.eq(n + ': as', fat, mb >= 34 ? 32 : 16); t.is(n + ': its pieces are of a size every device takes', piece >= 512 && piece <= 65536 && !(piece & piece - 1), piece); t.eq(n + ': a file is kept on it', kept, 1); t.eq(n + ': and nothing else is there', things, 1); t.eq(n + ': nothing stays open', open, 0); void i; });
+  console.log(got.map(g => `${g[1]} MB: FAT${g[5]}, ${g[6] / 1024} KB`).join(' | ') + `, ${((Date.now() - t0) / 1000).toFixed(0)} s`); t.end(); });

@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "x3-simulator", "runtimeExecutable": "node", "runtimeArgs": ["tools/serve.js"], "port": 5333 }
+  ]
+}

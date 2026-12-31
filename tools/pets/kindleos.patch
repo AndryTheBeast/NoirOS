@@ -1,0 +1,106 @@
+--- a/petprops.go
++++ b/petprops.go
+@@ -279,7 +279,12 @@
+ 	if l.Age == "egg" || sc.LampOff {
+ 		place = ""
+ 	}
++	if x3Bare {
++		place = "x3"
++		p.rect(0, 0, float64(w), float64(h), 0, "#ececec", "", 0)
++	}
+ 	switch place {
++	case "x3":
+ 	case "kitchen":
+ 		p.kitchen(w, h, pl, th)
+ 	case "bath":
+@@ -309,7 +314,7 @@
+ 	}
+ 	if l.Age != "egg" {
+ 		// the little table (none on the grass)
+-		if place != "garden" {
++		if place != "garden" && !x3Bare {
+ 			p.at(th.tableX, th.tableTop, u, func() {
+ 				p.path("M 18 12 L 12 104 M 126 12 L 132 104", "", petK, 7)
+ 				p.rect(0, 0, 144, 13, 5, petP, petK, 5)
+@@ -344,7 +349,8 @@
+ 	if own {
+ 		rugIn = petRugIn(&p, sc.Rug, sc.LampOff)
+ 	}
+-	if place == "garden" { // on the grass: its shadow
++	if x3Bare {
++	} else if place == "garden" { // on the grass: its shadow
+ 		shade := p.tone("g50")
+ 		if sc.Night && !sc.Snowy {
+ 			shade = petK
+@@ -361,7 +367,7 @@
+ 		p.one(l, pl.petX, pl.petY, pl.s)
+ 		return petSVG(w, h, label, p.defs(), p.b.String())
+ 	}
+-	if sc.Away { // nobody on the rug
++	if sc.Away && !x3Bare { // nobody on the rug
+ 		return petSVG(w, h, label, p.defs(), p.b.String())
+ 	}
+ 	petY := pl.petY
+@@ -379,7 +385,9 @@
+ 	d := full - top // how much lower than at its full height
+ 	petY -= up
+ 	th.crown -= float64(up)
+-	p.one(look, pl.petX, petY, pl.s)
++	if !sc.Away {
++		p.one(look, pl.petX, petY, pl.s)
++	}
+ 	switch {
+ 	case sc.Tub == 1 || sc.Tub == 2: // the tub stands before it, and it wears the foam
+ 		p.at(cx, rug, u, func() {
+--- a/petwear.go
++++ b/petwear.go
+@@ -298,7 +298,7 @@
+ 	if n < 12 {
+ 		n = 12
+ 	}
+-	t, d := 2, 4 // a line's width, a dot's side
++	t, d := 6, 10 // a line's width, a dot's side
+ 	if u < 0.6 {
+ 		d = 2
+ 	}
+@@ -314,6 +314,9 @@
+ 	pat := func(w, h int, body string) string {
+ 		return `<pattern id="` + name + `"` + from + ` width="` + s(w) + `" height="` + s(h) + `" patternUnits="userSpaceOnUse"><rect width="` + s(w) + `" height="` + s(h) + `" fill="#fff"/>` + body + `</pattern>`
+ 	}
++	if id == "x3" { // a wall like no other: what stands before it is told apart from it
++		return "#ececec"
++	}
+ 	def := ""
+ 	switch id {
+ 	case "stripes":
+@@ -327,12 +330,17 @@
+ 		if a < 3 {
+ 			a = 3
+ 		}
+-		star := func(x, y int) string { return sq(x-a, y-1, 2*a, 2) + sq(x-1, y-a, 2, 2*a) }
++		star := func(x, y int) string { return sq(x-a, y-3, 2*a, 6) + sq(x-3, y-a, 6, 2*a) }
+ 		def = pat(2*n, 2*n, star(n/2, n/2)+star(n+n/2, n+n/2))
+ 	case "waves":
+ 		h := n / 2
+ 		q := n / 4
+-		def = pat(n, n, `<path d="M 0 `+s(h)+` q `+s(q)+` -`+s(q)+` `+s(h)+` 0 t `+s(h)+` 0" fill="none" stroke="#000" stroke-width="3"/>`)
++		_ = q // (the rasterizer's patterns know rects only: the wave is made of narrow ones)
++		wave := ""
++		for x := 0; x < n; x += 4 {
++			wave += sq(x, h-3-int(math.Round(float64(n)*0.14*math.Sin(2*math.Pi*float64(x+2)/float64(n)))), 4, 8)
++		}
++		def = pat(n, n, wave)
+ 	default:
+ 		return ""
+ 	}
+--- a/svgdraw.go
++++ b/svgdraw.go
+@@ -117,7 +117,7 @@
+ 			switch strings.ToLower(t.Name.Local) {
+ 			case "pattern":
+ 				w, h := int(svgNum(at["width"])), int(svgNum(at["height"]))
+-				if tile = nil; at["id"] != "" && w > 0 && h > 0 && w <= 64 && h <= 64 && len(tiles) < 64 {
++				if tile = nil; at["id"] != "" && w > 0 && h > 0 && w <= 2048 && h <= 2048 && len(tiles) < 64 {
+ 					tile = image.NewGray(image.Rect(0, 0, w, h))
+ 					draw.Draw(tile, tile.Bounds(), image.White, image.Point{}, draw.Src)
+ 					tiles[at["id"]] = tile

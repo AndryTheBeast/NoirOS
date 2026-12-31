@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoirOS for the Xteink X3</title>
+<meta name="description" content="An operating system of its own for the Xteink X3. Put it on over a USB cable, from this page.">
+<meta property="og:title" content="NoirOS for the Xteink X3"><meta property="og:description" content="An operating system of its own for the Xteink X3."><meta property="og:image" content="https://andrythebeast.github.io/NoirOS/pictures/link.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="style.css">
+<header>
+  <svg class="logo" viewBox="0 0 120 120" role="img" aria-label="NoirOS"><use href="logo.svg#mark"/></svg>
+  <h1><b>Noir</b>OS</h1>
+  <p class="lead">An operating system of its own for the Xteink X3.</p>
+  <p class="quiet"><a href="try/sim/index.html" id="try">Try it here first</a> · <a href="https://github.com/AndryTheBeast/NoirOS">What it can do</a> · <a href="https://github.com/AndryTheBeast/NoirOS/blob/main/docs/MANUAL.md">The manual</a></p>
+</header>
+<main>
+  <section class="note"><h2>Read this first</h2>
+    <p><b>Only for the Xteink X3.</b> Made by one person and tried on one X3. It comes without any warranty: you do this at your own risk.</p>
+    <ul>
+      <li>NoirOS takes the place of Xteink’s system. Before anything is written, this page saves all of the X3 to your computer, and can put it back from there.</li>
+      <li>An X3 whose USB port is locked can’t get it. The page notices that and stops.</li>
+      <li>There is an older and a newer kind of display in the X3. Only the older one was tried on a real X3.</li>
+      <li>What lies on the memory card stays as it is.</li>
+    </ul></section>
+  <ol id="steps">
+    <li id="s-connect" class="now"><h2>Connect</h2>
+      <p>Plug the X3 into this computer with a cable that carries data, and wake it. Then choose “USB JTAG/serial debug unit” in the list.</p>
+      <p class="acts"><button id="connect">Connect the X3</button></p><p class="says" role="status"></p></li>
+    <li id="s-save"><h2>Save what is on it</h2>
+      <p>All 16 MB are read, and the X3 then counts them once more itself. That takes some minutes. <b>The file holds your Wi-Fi password</b>, so keep it to yourself, and keep it well: it is the only way back.</p>
+      <p class="acts"><button id="save">Save it</button> <button id="have" class="second">I have a backup of this X3</button></p><progress hidden></progress><p class="says" role="status"></p></li>
+    <li id="s-install"><h2>Install NoirOS <span id="version"></span></h2>
+      <p>It goes beside the system the X3 starts from now. Leave the cable in until it is done.</p>
+      <p class="acts"><button id="install">Install it</button></p><progress hidden></progress><p class="says" role="status"></p></li>
+    <li id="s-start"><h2>The first start</h2>
+      <p>The X3 starts by itself. <b>Press any five keys</b> while you look around: then it knows that it works, and stays. If the display stays wrong, press nothing. The next start brings back what was there before.</p></li>
+  </ol>
+  <section id="undo"><h2>Put everything back</h2>
+    <p>From the file you saved. The X3 is then as it was on that day.</p>
+    <p class="acts"><button id="back" class="second">Choose the file</button></p><progress hidden></progress><p class="says" role="status"></p></section>
+</main>
+<footer><p>By <a href="https://github.com/AndryTheBeast">AndryTheBeast</a>, under the MIT licence. Not from Xteink, and nothing to do with them. This page sends nothing about you or your X3 anywhere.</p></footer>
+<input type="file" id="file" accept=".bin" hidden>
+<script src="key.js"></script><script src="seal.js"></script><script src="helper.js"></script><script src="chip.js"></script><script src="install.js"></script><script src="page.js"></script>
+</html>
