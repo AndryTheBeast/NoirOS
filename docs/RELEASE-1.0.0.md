@@ -19,7 +19,7 @@ Already on NoirOS? Settings → System → Update.
 
 ## ✨ What it can do
 
-🗞️ News, whole · 🔒 a lock screen that is alive · 📅 a day planner · ⛅ weather · 🔋 the battery and 💾 the card in full · 🖼️ pictures in smooth grays · 🔍 search · 🎲 seven games · 🐾 a companion · ⌨️ any Bluetooth keyboard · 🔄 every page also on its side · ⬇️ updates over Wi‑Fi
+🗞️ News, whole · 🔒 a lock screen that is alive · 📅 a day planner · ⛅ weather · 🔋 the battery and 💾 the card in full · 🖼️ pictures in smooth grays · 🔍 search · 🎲 seven games · 🐾 a companion · ⌨️ a Bluetooth keyboard (Low Energy) · 🔄 every page also on its side · ⬇️ updates over Wi‑Fi
 
 [See it](https://github.com/AndryTheBeast/NoirOS#-screenshots) · [Try it in the browser](https://andrythebeast.github.io/NoirOS/try/sim/index.html) · [The manual](https://github.com/AndryTheBeast/NoirOS/blob/main/docs/MANUAL.md) · [Known limits](https://github.com/AndryTheBeast/NoirOS#known-limits)
 

@@ -36,7 +36,7 @@ NoirOS is firmware: no Linux and no Android under it, only about 400 KB of memor
 - 🔍 **Search.** Everything you wrote, read and planned, every setting and every app, from one line.
 - 🎲 **Seven games.** Sudoku, Nonograms, Sokoban, Reversi, 2048, Mines, and a Maze you play by tilting the X3.
 - 🐾 **A companion.** A fox, an owl, a cat or a drop of ink hatches from an egg, grows with the days, wants a meal, a bath and a game, and keeps a diary. It never dies. What you do in your day earns it leaves for new things.
-- ⌨️ **A real keyboard.** Any Bluetooth keyboard, seven layouts, and shortcuts. Without one, a keyboard on the page that offers you words.
+- ⌨️ **A real keyboard.** Over Bluetooth Low Energy, with seven layouts and shortcuts. Without one, a keyboard on the page that offers you words.
 - 🔄 **Turn it.** Hold the X3 on its side and every page turns with it, with a layout made for that.
 - 🌗 **Paper and Ink.** Dark on light, or light on dark. Normal letters or large ones.
 - ⬇️ **Updates over Wi‑Fi.** NoirOS shows what is new and installs only when you say so. Every version is sealed; the one before comes back by itself if the new one doesn't start, and you can go back to it whenever you like.

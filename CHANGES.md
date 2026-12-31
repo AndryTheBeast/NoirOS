@@ -14,5 +14,5 @@ The first version for everybody.
 - Files and pictures in smooth grays, with a bin
 - Search over everything
 - Seven games, and a companion that keeps a diary
-- Any Bluetooth keyboard, and every page also on its side
+- A Bluetooth keyboard (Low Energy), and every page also on its side
 - Updates over Wi-Fi, and the way back to the version before
